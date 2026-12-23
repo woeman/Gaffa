@@ -360,7 +360,7 @@ DAILY.engineering.push(
 
 // The trade's news, looked up on the same day as the rest of the brief.
 NEWS.topics.insurance = 'Insurance';
-NEWS.items.splice(1, 0, { id: 'swissre', region: 'Everywhere', topic: 'insurance', serious: true, when: '16 December', title: 'Insured catastrophe losses set to end the year at $90 billion',
+NEWS.items.splice(1, 0, { id: 'swissre', region: 'Everywhere', topic: 'insurance', also: ['storm'], serious: true, when: '16 December', title: 'Insured catastrophe losses set to end the year at $90 billion',
   text: 'Swiss Re\'s first estimate for 2026 puts insured losses from natural catastrophes at US$90 billion. That is 26% under the ten-year average, and the first year below US$100 billion in seven. Thunderstorms were the costliest peril, at US$53 billion or more, of which US$43 billion was in the United States.',
   think: 'Man-made losses went the other way. At US$12 billion they were a little above average.',
   src: [['Swiss Re, 16 December', 'https://www.swissre.com/press-release/Global-insured-natural-catastrophe-losses-in-2026-fall-below-USD-100-billion-for-first-time-in-seven-years/d46ec198-1fd7-43d6-91e9-ece88dc58fde']] });
@@ -372,6 +372,6 @@ NEWS.items.splice(3, 0,
   { id: 'renewals', region: 'Everywhere', topic: 'insurance', when: '14 December', title: 'Reinsurers head for January with prices still falling',
     text: 'Analysts at KBW expect catastrophe reinsurance rates to drop by a mid-teens percentage at the 1 January renewals, with some of the terms tightened in 2023 easing too. Hannover Re said in late November that it saw no sign of the cuts slowing.',
     src: [['Reinsurance News, 14 December', 'https://www.reinsurancene.ws/cat-reinsurance-rate-declines-set-to-continue-in-2027-kbw/'], ['Business Insurance, 27 November', 'https://www.businessinsurance.com/property-cat-rate-declines-show-no-signs-of-slowing/']] },
-  { id: 'japanhalf', region: 'Japan', topic: 'insurance', serious: true, when: '20 November', title: 'Two of Japan\'s big three insurers report lower half-year profit',
+  { id: 'japanhalf', region: 'Japan', topic: 'insurance', also: ['storm', 'quake'], serious: true, when: '20 November', title: 'Two of Japan\'s big three insurers report lower half-year profit',
     text: 'Net profit for April to September fell 17.3% at MS&AD and 40.7% at Sompo. It rose 7.9% at Tokio Marine, helped by fewer large fire claims. Higher American interest rates hurt bond values, and July\'s Kumamoto earthquake and August\'s heavy rain in Chiba added to claims.',
     src: [['Nippon.com, from Jiji Press, 20 November', 'https://www.nippon.com/en/articles/-/57768']] });
