@@ -1,7 +1,7 @@
 {
   "name": "Gaffa",
   "short_name": "Gaffa",
-  "description": "A morning page that opens on the news, with insurance, words, puzzles, comics and a radio.",
+  "description": "A morning app with an orb that always has something to tell you, the news, insurance, puzzles, comics and a radio.",
   "lang": "en-AU",
   "start_url": "./",
   "scope": "./",

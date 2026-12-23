@@ -14,7 +14,7 @@ const Surprise = (() => {
   const word = (w, today) => ({ id: 'w:' + w.word, topic: 'words', kick: today ? 'Word of the day' : 'A word', title: w.word, text: [w.root, w.note] });
   const idiom = (i, today) => ({ id: 'i:' + i.idiom, topic: 'words', kick: today ? 'Idiom of the day' : 'An idiom', title: i.idiom, text: [i.means, i.origin] });
   const fact = ([topic, text, station, from, to]) => ({ id: 'f:' + text.slice(0, 48), topic, kick: TOPICS[topic][0], text: [text], station, src: to && [from, to] });
-  const words = [...new Map(LULL.words.concat(LULL_MORE.words).map(w => [w.word, w])).values()];
+  const words = [...new Map(LULL.words.concat(LULL_MORE.words.map(w => ({ word: w.word, root: w.note, note: w.root }))).map(w => [w.word, w])).values()];
   const all = [...words.map(w => word(w)), ...LULL.idioms.map(i => idiom(i)), ...LULL_MORE.facts.map(fact)];
   // The same two that Today's cards open on.
   const daily = () => [word(LULL.words[mod(dayNum(), LULL.words.length)], true), idiom(LULL.idioms[mod(dayNum() * 7, LULL.idioms.length)], true)];
@@ -49,9 +49,9 @@ const Surprise = (() => {
     }
     const said = [x.title, ...x.text].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' ');
     const body = h('div', { class: 'words pop' }, x.title ? h('p', { class: 'say' }, x.title) : null, x.text.map(t => h('p', { class: x.title ? '' : t.length > 150 ? 'say long' : 'say' }, t)), h('p', { class: 'by' }, from(x)));
-    if (first) into(el, h('div', { class: 'top' }, h('p', { class: 'kick' }), btn('Close', null, () => close(true))), h('div', { class: 'live', 'aria-live': 'polite' }), h('div', { class: 'row' }));
+    if (first) into(el, h('div', { class: 'top' }, h('p', { class: 'kick' }), btn('What I like', null, likesSheet, 'quiet'), btn('Close', null, () => close(true))), h('div', { class: 'live', 'aria-live': 'polite' }), h('div', { class: 'row' }));
     $('.kick', el).textContent = x.kick + (x.liked && x.topic !== 'words' ? ', as you like it' : ''); into($('.live', el), body); $('.live', el).scrollTop = 0;
-    into(el.lastChild, btn('Another one', 'again', () => Orb.spin(), 'main'), Voice.button(said), btn('What I like', null, likesSheet, 'quiet'));
+    into(el.lastChild, btn('Another one', 'again', () => Orb.spin(), 'main'), Voice.button(said));
     if (first) el.focus({ preventScroll: true });
   }
   function close(back) { if (!el) return; Voice.stop(); el.remove(); el = null; document.documentElement.toggleAttribute('data-pop', false); if (back) Orb.focus(); }
