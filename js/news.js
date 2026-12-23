@@ -111,8 +111,8 @@ const Front = (() => {
   // One story to a card.
   function card(s) {
     const to = 'story/' + st.day.stories.indexOf(s);
-    return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic, h('span', {}, s.from + ', ' + date(st.day.iso, { day: 'numeric', month: 'long' }))), h('h2', {}, h('a', { href: '#' + to }, s.title)), h('p', { class: 'sum' }, s.summary), s.long.length ? null : why(s), // it is in the full story
-      h('div', { class: 'row' }, s.long.length ? link('Read the story', null, to, 'main') : out(s), aloud(s)), lensFold(s));
+    return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic, h('span', {}, s.from + ', ' + date(st.day.iso, { day: 'numeric', month: 'long' }))), h('h2', {}, h('a', { href: '#' + to }, s.title)), h('p', { class: 'sum' }, s.summary), // why it matters is in the full story
+      h('div', { class: 'row' }, link('Read the story', null, to, 'main'), aloud(s)), lensFold(s));
   }
   const credit = () => h('p', { class: 'by fine' }, 'Summaries and lenses are written by AI from the linked reports.' + (wanted().some(s => s.art) ? ' Engravings are from The Cedent.' : ''));
 
@@ -179,7 +179,7 @@ const Front = (() => {
       if (wasFor && st.day.iso !== wasFor && el.childNodes.length) return; // a newer day arrived, but do not change the page under someone reading it
       const s = st.day?.stories[n]; if (!s) { into(el, h('h1', { style: { 'font-size': '2.25rem', margin: '22px 0 10px' } }, 'News'), h('p', {}, st.state === 'loading' ? 'Fetching the story…' : st.day ? 'That story is not here any more.' : 'The news could not be reached just now.'), h('div', { class: 'row' }, link('All the news', 'news', 'news', 'main'))); return; }
       const all = wanted(), next = all[all.indexOf(s) + 1], whole = () => [s.title, s.summary, s.why, ...s.long.map(p => p.text)].join('. ').replace(/([.!?])\. /g, '$1 ');
-      into(el, h('p', { class: 'kick', style: { margin: '22px 0 0' } }, s.topic), h('h1', {}, s.title), by(s), plate(s), h('p', { class: 'lead' }, s.summary), why(s), h('div', { class: 'row' }, Voice.button(whole)), s.long.map(p => [p.heading && h('h2', {}, p.heading), h('p', { class: 'para' }, p.text)]), lensFold(s), s.src.length ? srcs(s.src) : null,
+      into(el, h('p', { class: 'kick', style: { margin: '22px 0 0' } }, s.topic), h('h1', {}, s.title), by(s), plate(s), h('p', { class: 'lead' }, s.summary), why(s), h('div', { class: 'row' }, s.long.length ? null : out(s), Voice.button(whole)), s.long.map(p => [p.heading && h('h2', {}, p.heading), h('p', { class: 'para' }, p.text)]), lensFold(s), s.src.length ? srcs(s.src) : null,
         h('div', { class: 'row', style: { 'margin-top': '26px' } }, next ? link('Next: ' + next.title, 'next', 'story/' + st.day.stories.indexOf(next), 'wide main') : null, link('All the news', 'back', 'news', next ? 'wide' : 'wide main')));
     });
   }
