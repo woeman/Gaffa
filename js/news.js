@@ -104,14 +104,14 @@ const Front = (() => {
   const out = s => s.link && h('a', { class: 'btn', href: s.link, target: '_blank', rel: 'noopener' }, h('span', {}, 'Read it at ' + s.from));
   const plate = (s, small) => s.art && h('img', { class: 'plate', src: BASE + s.art.file, alt: small ? '' : s.art.alt, width: s.art.w, height: s.art.h, loading: small ? 'lazy' : null, decoding: 'async', onerror: e => (e.target.closest('figure') || e.target).remove() });
   const aloud = s => Voice.button([s.title, s.summary, s.why && 'Why it matters. ' + s.why].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' '));
-  // The story's main lens stands open, and a menu underneath swaps in any of the others.
+  // The story's main lens stands open, and a menu underneath swaps in any of the others. One view is open and the rest are a tap away, since seven at once is a very long page.
   function lenses(s) {
     const { all = [], spot = null } = s.lens || {}; if (!all.length && !spot) return null;
     const main = !all.length || all.some(x => x.id === spot?.id) ? spot.id : all[0].id, text = h('div', { class: 'lensin', 'aria-live': 'polite' }), more = all.filter(x => x.id !== main);
     const draw = id => {
       const x = all.find(x => x.id === id);
       into(text, h('p', { class: 'kick' }, id === main ? 'The main lens' : 'Another lens'), h('h3', {}, LENS[id][0]), h('p', { class: 'by' }, LENS[id][1] + '.'),
-        x ? [x.sum && h('p', { class: 'sum' }, x.sum), x.views.map(([k, v]) => [h('h4', {}, WHO[k] || k), h('p', {}, v)]), x.misses && [h('h4', {}, 'What this lens misses'), h('p', {}, x.misses)]] : [spot.who && h('h4', {}, WHO[spot.who] || spot.who), h('p', {}, spot.text), spot.fits && h('p', { class: 'by' }, spot.fits)]);
+        x ? [x.sum && h('p', { class: 'sum' }, x.sum), x.views.map(([k, v]) => h('details', { class: 'view', open: k === (id === spot?.id && x.views.some(y => y[0] === spot.who) ? spot.who : x.views[0][0]) ? '' : null }, h('summary', { class: 'fold' }, h('h4', {}, WHO[k] || k)), h('p', {}, v))), x.misses && h('p', { class: 'misses' }, h('b', {}, 'What this lens misses. '), x.misses)] : [spot.who && h('h4', {}, WHO[spot.who] || spot.who), h('p', {}, spot.text), spot.fits && h('p', { class: 'by' }, spot.fits)]);
     };
     // If the lens's name has gone off the top, come back up to it, so the new words are read from the start.
     const pick = more.length && h('label', { class: 'pick' }, h('span', {}, 'Look through another lens'), h('select', { onchange: e => { draw(e.target.value); const now = text.getBoundingClientRect().top; if (now < 90) scrollBy(0, now - 90); } }, h('option', { value: main }, LENS[main][0] + ' (main lens)'), more.map(x => h('option', { value: x.id }, LENS[x.id][0]))));
