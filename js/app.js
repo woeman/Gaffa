@@ -82,7 +82,7 @@ function swap(b) {
     h('div', { class: 'row' }, btn('Take it off', null, fin(() => dropBubble(b.k), b.name + ' is off your page.')), btn('Add something', 'plus', () => { shut(); go('for-you/4'); })), team && S.teams.length > 1 && S.teams[0] !== b.k.slice(2) ? h('div', { class: 'row' }, btn('Put it first', null, fin(() => { const v = b.k.slice(2); S.teams = [v, ...S.teams.filter(x => x !== v)]; }, b.name + ' now comes first in your football.'))) : null,
     opts.length ? h('div', { style: { 'margin-top': '20px' } }, h('p', { class: 'kick' }, 'Swap for'), h('div', { class: 'chips' }, opts.map(([n, f]) => h('button', { type: 'button', class: 'chip', onclick: fin(f, n + ' is on your page.') }, n)))) : null));
 }
-function interestTicks(after) { return h('div', { class: 'ticks' }, Object.entries(INTERESTS).map(([k, [n, d]]) => tick('i-' + k, n, d, has(k), on => { S.picks = on ? [...S.picks.filter(x => x !== k), k] : S.picks.filter(x => x !== k); save(); after?.(); }))); }
+function interestTicks(after) { return h('div', { class: 'ticks' }, Object.entries(INTERESTS).map(([k, [n, d]]) => tick('i-' + k, n, d, has(k), on => { S.picks = on ? [...S.picks.filter(x => x !== k), k] : S.picks.filter(x => x !== k); save(); drawTabs(); after?.(); }))); }
 function forYouPage() {
   const now1 = h('div', { class: 'chips' }), draw = () => into(now1, ...bubbles().map(b => h('button', { type: 'button', class: 'chip', 'aria-label': 'Swap or remove ' + b.name, onclick: () => swap(b) }, b.dot && h('i', { style: { background: b.dot } }), b.name))); draw();
   const inp = h('input', { type: 'text', id: 'own-interest', maxlength: 40, placeholder: 'For example, steam trains' });
