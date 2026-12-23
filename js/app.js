@@ -140,7 +140,7 @@ function comicsPage() {
   const added = h('div'); DB.all('comic').then(a => into(added, ...a.map(c => h('figure', { class: 'strip', style: { 'margin-bottom': '20px' } }, h('h3', {}, c.title), h('img', { src: c.url, alt: c.title, style: { width: '100%', display: 'block' } })))));
   // The daily comic comes first. Then the shelf: once some have pictures, those come before the stand-ins.
   const a = STRIPS.filter(s => !s.on || has(s.on)), n = a.length ? mod(dayNum(), a.length) : 0, turns = [...a.slice(n), ...a.slice(0, n)], list = [...turns.filter(illustrated), ...turns.filter(s => !illustrated(s))];
-  return page('Comics', null, added, Front.comics(list.map(s => () => h('div', {}, h('p', { class: 'kick' }, 'From the comic shelf'), strip(s)))), h('p', { class: 'note' }, 'The daily comic is written and drawn by AI from the day\'s news, and never from a sad story. Some days there is none. The strips on the shelf are stand-in drawings until the illustrated ones are ready.'));
+  return page('Comics', null, added, Front.comics(list.map(s => () => h('div', { class: 'story' }, h('p', { class: 'kick' }, 'From the comic shelf'), strip(s)))), h('p', { class: 'note' }, 'The daily comic is written and drawn by AI from the day\'s news, and never from a sad story. Some days there is none. The strips on the shelf are stand-in drawings until the illustrated ones are ready.'));
 }
 /* A note from the family */
 function noteBlock() {
