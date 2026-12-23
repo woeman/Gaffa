@@ -2,13 +2,31 @@
 'use strict';
 const done = (key, pts) => { const k = dayNum() + ':' + key; if (S.games.won === undefined) S.games.won = {}; for (const x in S.games.won) if (+x.split(':')[0] < dayNum() - 1) delete S.games.won[x]; const first = !S.games.won[k]; S.games.won[k] = 1; if (first) score(pts); save(); return first; };
 const wonToday = key => !!S.games.won?.[dayNum() + ':' + key];
-const doneNote = pts => h('p', { class: 'note' }, 'That is worth ' + pts + ' points the first time each day. You have ' + weekPts() + ' this week and a run of ' + plural(streak(), 'day') + '.');
+// Says what was really added: points come once a day for each puzzle, and only for finishing it.
+const doneNote = pts => h('p', { class: 'note' }, (pts ? plural(pts, 'point') + ' added. ' : '') + 'You have ' + weekPts() + ' this week and a run of ' + plural(streak(), 'day') + '.');
+
+/* Saved boards. Each puzzle keeps today's board and one extra, so leaving the page never loses either. */
+function shelf(name, today, enter) {
+  const all = S.games.shelf || (S.games.shelf = {}), b = all[name] || (all[name] = { on: 'day' }), going = x => x && x.moved && !x.over;
+  if (!b.day || b.day.d !== dayNum()) { if (going(b.day) && !going(b.extra)) b.extra = b.day; b.day = { d: dayNum(), k: today }; }
+  if (b.want) { b.on = going(b.day) ? 'day' : 'extra'; delete b.want; } // Resume, from the home page
+  if (enter ? !going(b.extra) : !b.extra) b.on = 'day';
+  return b;
+}
+// Is a board part done? Looks without making one.
+const halfDone = name => { const b = S.games.shelf?.[name]; return [b?.day, b?.extra].find(x => x && x.moved && !x.over); };
+// The buttons under a board: a new one, and the way back to the other one.
+function shelfButtons(b, open, fresh, word) {
+  const x = b.extra, left = x && x.moved && !x.over, start = () => { b.extra = { k: fresh() }; b.on = 'extra'; save(); open(); };
+  return [b.on === 'extra' ? btn('Today\'s ' + word, 'back', () => { b.on = 'day'; save(); open(); }) : left && btn('The one I left', 'back', () => { b.on = 'extra'; save(); open(); }),
+    btn('New ' + word, 'again', () => !left ? start() : sheet('You have one on the go', h('div', {}, h('p', {}, 'There is a part-finished ' + word + ' waiting. A new one takes its place.'), h('div', { class: 'row' }, btn('Go back to it', null, () => { shut(); b.on = 'extra'; save(); open(); }, 'main'), btn('Start a new one', null, () => { shut(); start(); })))))];
+}
 
 /* Quiz: five questions, four big buttons. */
 function quizPage(kind) {
   const deck = kind === 'capitals'
     ? DAILY.capitals.concat(LULL.capitals.filter(c => !['Indonesia', 'South Africa'].includes(c[0]))).map(([c, a, w]) => ['What is the capital of ' + c + '?', a, w, a + ' is the capital. ' + w[0] + ', ' + w[1] + ' and ' + w[2] + ' are not.'])
-    : DAILY.trivia;
+    : kind === 'insurance' ? INSURE.quiz : DAILY.trivia;
   const root = h('div'); let round = 0;
   function start() {
     const r = rng(dayNum() * 7 + 3), order = shuffled(deck, rng(kind === 'capitals' ? 11 : 5)), base = mod(dayNum() * 5 + round * 5, order.length);
@@ -16,20 +34,20 @@ function quizPage(kind) {
     const bar = () => h('div', { class: 'prog', role: 'img', 'aria-label': 'Question ' + Math.min(at + 1, 5) + ' of 5' }, qs.map((_, i) => h('i', { class: marks[i] === true ? 'r' : marks[i] === false ? 'w' : i === at ? 'n' : '' })));
     function ask() {
       if (at === 5) return finish();
-      const [q, right, wrong, why] = qs[at], opts = shuffled([right, ...wrong], r);
+      const [q, right, wrong, why, from] = qs[at], opts = shuffled([right, ...wrong], r);
       const after = h('div', { 'aria-live': 'polite' }), list = h('div', { class: 'ans' });
       for (const o of opts) list.append(h('button', { type: 'button', onclick: e => {
         const ok = o === right; marks[at] = ok; for (const b of list.children) { b.disabled = true; if (b.textContent === right) b.classList.add('yes'); } if (!ok) e.target.classList.add('no');
         root.firstChild.replaceWith(bar());
-        after.append(h('p', { class: 'eg pop' }, h('b', {}, ok ? 'Right. ' : 'It was ' + right + '. '), why), h('div', { class: 'row' }, btn(at === 4 ? 'See how you did' : 'Next question', 'next', () => { at++; ask(); }, 'main wide')));
+        after.append(h('p', { class: 'eg pop' }, h('b', {}, ok ? 'Right. ' : 'It was ' + right + '. '), why), from && srcs([from]), h('div', { class: 'row' }, btn(at === 4 ? 'See how you did' : 'Next question', 'next', () => { at++; ask(); }, 'main wide')));
         after.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       } }, o));
       into(root, bar(), h('p', { class: 'q' }, q), list, after);
     }
     function finish() {
-      const n = marks.filter(Boolean).length; done(kind, n * 10);
+      const n = marks.filter(Boolean).length, first = done(kind, n * 10);
       const say = ['A clean sheet, of the wrong sort.', 'One on the board.', 'Two. Respectable, given the hour.', 'Three out of five. Mid-table comfort.', 'Four. Pushing for Europe.', 'Five from five. Insufferable.'][n];
-      into(root, h('div', { class: 'prog' }, marks.map(m => h('i', { class: m ? 'r' : 'w' }))), h('p', { class: 'big' }, n + ' / 5'), h('p', { class: 'lead' }, say), doneNote(n * 10),
+      into(root, h('div', { class: 'prog' }, marks.map(m => h('i', { class: m ? 'r' : 'w' }))), h('p', { class: 'big' }, n + ' / 5'), h('p', { class: 'lead' }, say), doneNote(first ? n * 10 : 0),
         h('div', { class: 'row' }, btn('Another five', 'again', () => { round++; start(); }, 'main'), link('All puzzles', null, 'puzzles')));
     }
     ask();
@@ -38,19 +56,21 @@ function quizPage(kind) {
 }
 
 /* Five Letters */
-function fiveLetters() {
-  const root = h('div'); let extra = 0;
-  function start() {
-    const word = DAILY.words[mod(dayNum() * 131 + extra * 57, DAILY.words.length)];
-    const key = 'five:' + word, g = S.games.five?.key === key ? S.games.five : (S.games.five = { key, rows: [], cur: '' });
+// trade: words from the insurance trade, each with a line to finish on.
+function fiveLetters(trade) {
+  const root = h('div');
+  function start(enter) {
+    const bank = trade ? INSURE.words.map(w => w[0]) : DAILY.words, slot = trade ? 'trade' : 'five', b = shelf(slot, bank[mod(dayNum() * (trade ? 5 : 131), bank.length)], enter), g = b[b.on], word = g.k;
+    g.rows = g.rows || []; g.cur = g.cur || '';
+    const fresh = () => { let w; do w = bank[Math.floor(Math.random() * bank.length)]; while (w === b.day.k || w === b.extra?.k); return w; };
     const mark = w => { const out = Array(5).fill('c'), left = [...word]; [...w].forEach((c, i) => { if (word[i] === c) { out[i] = 'a'; left[left.indexOf(c)] = 0; } }); [...w].forEach((c, i) => { if (out[i] === 'c' && left.includes(c)) { out[i] = 'b'; left[left.indexOf(c)] = 0; } }); return out; };
     const over = () => g.rows.includes(word) || g.rows.length === 6;
     function press(k) {
       if (over()) return;
       if (k === 'del') g.cur = g.cur.slice(0, -1);
-      else if (k === 'ok') { if (g.cur.length < 5) { toast('It needs five letters.'); return; } g.rows.push(g.cur); g.cur = ''; if (g.rows.includes(word)) done('five', 50); }
+      else if (k === 'ok') { if (g.cur.length < 5) { toast('It needs five letters.'); return; } g.rows.push(g.cur); g.cur = ''; if (g.rows.includes(word)) g.pts = done(slot, 50) ? 50 : 0; g.over = over(); }
       else if (g.cur.length < 5) g.cur += k;
-      save(); draw();
+      g.moved = true; save(); draw();
     }
     function draw() {
       const best = {}; g.rows.forEach(w => mark(w).forEach((m, i) => { if (!best[w[i]] || m < best[w[i]]) best[w[i]] = m; }));
@@ -59,14 +79,15 @@ function fiveLetters() {
       for (let r = 0; r < 6; r++) { const w = g.rows[r] || (r === g.rows.length ? g.cur : ''), m = g.rows[r] ? mark(w) : []; for (let i = 0; i < 5; i++) grid.append(h('i', { class: m[i] || (r === g.rows.length && i === g.cur.length && !over() ? 'now' : ''), 'aria-label': w[i] ? w[i] + (m[i] ? ', ' + names[m[i]] : '') : null }, w[i] || '')); }
       const keys = h('div', { class: 'keys' }, ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'].map(row => h('div', {}, [...row].map(c => c === '>' ? h('button', { type: 'button', class: 'k2', onclick: () => press('ok') }, 'Enter') : c === '<' ? h('button', { type: 'button', class: 'k2', onclick: () => press('del') }, 'Delete') : h('button', { type: 'button', class: best[c] || '', onclick: () => press(c) }, c)))));
       const won = g.rows.includes(word);
-      into(root, h('p', {}, 'Guess the word in six goes. ', h('b', {}, 'Green'), ' is the right letter in the right place. ', h('b', {}, 'Yellow'), ' is in the word but somewhere else.'), grid,
-        over() ? h('div', { class: 'pop' }, h('p', { class: 'say' }, won ? 'Got it in ' + g.rows.length + '.' : 'It was ' + word.toUpperCase() + '.'), h('p', {}, won ? '' : 'No harm done. There is always another.'), doneNote(50), h('div', { class: 'row' }, btn('Another word', 'again', () => { extra = Math.floor(Math.random() * 400) + 1; start(); }, 'main'), link('All puzzles', null, 'puzzles')))
-          : [keys, h('div', { class: 'row' }, btn('Give me a letter', null, () => { const known = [...word].map((c, i) => g.rows.some(w => w[i] === c)); const i = known.indexOf(false); toast(i < 0 ? 'You have all of them already.' : 'Letter ' + (i + 1) + ' is ' + word[i].toUpperCase() + '.'); }))]);
+      into(root, grid,
+        over() ? h('div', { class: 'pop' }, h('p', { class: 'say' }, won ? 'Got it in ' + g.rows.length + '.' : 'It was ' + word.toUpperCase() + '.'), h('p', { class: trade ? 'eg' : '' }, trade ? [h('b', {}, word[0].toUpperCase() + word.slice(1) + '. '), INSURE.words.find(w => w[0] === word)[1]] : won ? '' : 'No harm done. There is always another.'), won && doneNote(g.pts), h('div', { class: 'row' }, shelfButtons(b, start, fresh, 'word'), link('All puzzles', null, 'puzzles')))
+          : [keys, h('div', { class: 'row' }, btn('Give me a letter', null, () => { const known = [...word].map((c, i) => g.rows.some(w => w[i] === c)); const i = known.indexOf(false); toast(i < 0 ? 'You have all of them already.' : 'Letter ' + (i + 1) + ' is ' + word[i].toUpperCase() + '.'); }), shelfButtons(b, start, fresh, 'word')),
+            h('p', { class: 'note' }, 'Six goes to find the word. ', h('b', {}, 'Green with a bar'), ' is the right letter in the right place. ', h('b', {}, 'Yellow with a double edge'), ' is in the word but somewhere else.')]);
     }
     root._key = e => { if (e.ctrlKey || e.metaKey) return; if (/^[a-z]$/i.test(e.key)) press(e.key.toLowerCase()); else if (e.key === 'Backspace') press('del'); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') press('ok'); };
     draw();
   }
-  start(); return root;
+  start(true); return root;
 }
 
 /* Sudoku: made fresh on the phone, checked to have one answer. */
@@ -87,34 +108,35 @@ function makeSudoku(n, seed) {
 }
 function sudokuPage() {
   const root = h('div'); let n = S.games.sudN || 6;
-  function start(seed) {
-    const key = n + ':' + seed, p = makeSudoku(n, seed * 13 + n), g = S.games['sud' + n]?.key === key ? S.games['sud' + n] : (S.games['sud' + n] = { key, v: p.given.slice() });
+  function start(enter) {
+    const b = shelf('sud' + n, dayNum(), enter), g = b[b.on], p = makeSudoku(n, g.k * 13 + n), fresh = () => 1e5 + Math.floor(Math.random() * 1e6); g.v = g.v || p.given.slice();
     let sel = g.v.indexOf(0), shown = false; const { bw, bh } = p;
-    function put(v) { if (sel < 0 || p.given[sel]) { toast('Tap an empty square first.'); return; } g.v[sel] = v; shown = false; save(); if (g.v.every((x, i) => x === p.sol[i])) done('sud' + n, n === 9 ? 100 : 50); draw(); }
+    function put(v) { if (sel < 0 || p.given[sel]) { toast('Tap an empty square first.'); return; } g.v[sel] = v; g.moved = true; shown = false; if (g.v.every((x, i) => x === p.sol[i])) { g.over = true; const pts = n === 9 ? 100 : 50; g.pts = done('sud' + n, pts) ? pts : 0; } save(); draw(); }
     root._key = e => { if (/^[1-9]$/.test(e.key) && +e.key <= n) put(+e.key); else if (e.key === 'Backspace') put(0); else { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key]; if (d && sel + d >= 0 && sel + d < n * n) { sel += d; e.preventDefault(); draw(); } } };
     function draw() {
       const sx = sel % n, sy = (sel - sx) / n, won = g.v.every((x, i) => x === p.sol[i]);
       const board = h('div', { class: 'sud', style: { 'grid-template-columns': `repeat(${n},1fr)` } }, g.v.map((v, i) => { const x = i % n, y = (i - x) / n; return h('button', { type: 'button', 'aria-label': `Row ${y + 1}, column ${x + 1}, ${v || 'empty'}`, class: [p.given[i] ? 'g' : '', x === n - 1 ? 'rr' : (x + 1) % bw === 0 ? 'rb' : '', y === n - 1 ? 'lr' : (y + 1) % bh === 0 ? 'bb' : '', i === sel ? 'sel' : x === sx || y === sy || (v && v === g.v[sel]) ? 'same' : '', shown && v && v !== p.sol[i] ? 'bad' : ''].join(' '), onclick: () => { sel = i; draw(); } }, v || ''); }));
-      into(root, h('div', { class: 'grid2' }, [[6, 'Quick, 6 by 6'], [9, 'Full, 9 by 9']].map(([k, t]) => btn(t, null, () => { n = S.games.sudN = k; save(); start(dayNum()); }, '', { 'aria-pressed': String(n === k) }))),
+      into(root, h('div', { class: 'grid2' }, [[6, 'Quick, 6 by 6'], [9, 'Full, 9 by 9']].map(([k, t]) => btn(t, null, () => { n = S.games.sudN = k; save(); start(); }, '', { 'aria-pressed': String(n === k) }))),
         h('p', { class: 'note' }, `Every row, column and box holds 1 to ${n} once each.`), board,
-        won ? h('div', { class: 'pop' }, h('p', { class: 'say' }, 'Done. Every square is right.'), doneNote(n === 9 ? 100 : 50)) : h('div', { class: 'pad', style: { 'grid-template-columns': `repeat(${n === 9 ? 5 : 4},1fr)` } }, Array.from({ length: n }, (_, i) => h('button', { type: 'button', onclick: () => put(i + 1) }, i + 1)), h('button', { type: 'button', class: 'rub', style: { 'grid-column': n === 6 ? 'span 2' : 'auto' }, onclick: () => put(0) }, 'Rub out')),
-        h('div', { class: 'row' }, !won && btn('Check my work', null, () => { shown = true; const bad = g.v.filter((v, i) => v && v !== p.sol[i]).length; toast(bad ? plural(bad, 'square') + ' to look at again, underlined.' : 'All good so far.'); draw(); }), !won && btn('Fill one for me', null, () => { let i = sel >= 0 && g.v[sel] !== p.sol[sel] ? sel : g.v.findIndex((v, i) => v !== p.sol[i]); if (i >= 0) { sel = i; put(p.sol[i]); } }), btn('New puzzle', 'again', () => start(Math.floor(Math.random() * 1e6)))));
+        won ? h('div', { class: 'pop' }, h('p', { class: 'say' }, 'Done. Every square is right.'), doneNote(g.pts)) : h('div', { class: 'pad', style: { 'grid-template-columns': `repeat(${n === 9 ? 5 : 4},1fr)` } }, Array.from({ length: n }, (_, i) => h('button', { type: 'button', onclick: () => put(i + 1) }, i + 1)), h('button', { type: 'button', class: 'rub', style: { 'grid-column': n === 6 ? 'span 2' : 'auto' }, onclick: () => put(0) }, 'Rub out')),
+        h('div', { class: 'row' }, !won && btn('Check my work', null, () => { shown = true; const bad = g.v.filter((v, i) => v && v !== p.sol[i]).length; toast(bad ? plural(bad, 'square') + ' to look at again, underlined.' : 'All good so far.'); draw(); }), !won && btn('Fill one for me', null, () => { let i = sel >= 0 && g.v[sel] !== p.sol[sel] ? sel : g.v.findIndex((v, i) => v !== p.sol[i]); if (i >= 0) { sel = i; put(p.sol[i]); } }), shelfButtons(b, start, fresh, 'puzzle')));
     }
     draw();
   }
-  start(dayNum()); return root;
+  start(true); return root;
 }
 
 /* Kakuro: from a ready-made bank (tools/make-kakuro.mjs), each with one answer. */
 function kakuroPage() {
   const root = h('div');
-  function start(k) {
-    const raw = KAKURO[mod(k, KAKURO.length)], n = Math.sqrt(raw.length), N = n + 1, sol = [...raw].map(Number), key = 'k:' + raw;
-    const g = S.games.kak?.key === key ? S.games.kak : (S.games.kak = { key, v: sol.map(() => 0) }); let sel = sol.findIndex(Boolean), shown = false;
+  function start(enter) {
+    const b = shelf('kak', mod(dayNum(), KAKURO.length), enter), g = b[b.on], raw = KAKURO[g.k], n = Math.sqrt(raw.length), N = n + 1, sol = [...raw].map(Number);
+    const fresh = () => { let i; do i = Math.floor(Math.random() * KAKURO.length); while (i === b.day.k || i === b.extra?.k); return i; };
+    g.v = g.v || sol.map(() => 0); let sel = sol.findIndex(Boolean), shown = false;
     const run = (i, step) => { const line = j => step === 1 ? Math.floor(j / n) === Math.floor(i / n) : true; let a = i; while (a - step >= 0 && line(a - step) && sol[a - step]) a -= step; const c = []; for (let j = a; j < n * n && (j === a || line(j)) && sol[j]; j += step) c.push(j); return c; };
     const sum = c => c.reduce((t, i) => t + sol[i], 0);
     const combos = (len, tot) => { const out = []; (function f(from, left, need, acc) { if (!left) { if (!need) out.push(acc.join('+')); return; } for (let v = from; v <= 9 && v <= need; v++) f(v + 1, left - 1, need - v, acc.concat(v)); })(1, len, tot, []); return out; };
-    function put(v) { g.v[sel] = v; shown = false; save(); if (g.v.every((x, i) => x === sol[i])) done('kak', 100); draw(); }
+    function put(v) { g.v[sel] = v; g.moved = true; shown = false; if (g.v.every((x, i) => x === sol[i])) { g.over = true; g.pts = done('kak', 100) ? 100 : 0; } save(); draw(); }
     root._key = e => { if (/^[1-9]$/.test(e.key)) put(+e.key); else if (e.key === 'Backspace') put(0); };
     function draw() {
       const won = g.v.every((x, i) => x === sol[i]), cells = [];
@@ -127,12 +149,12 @@ function kakuroPage() {
       const tip = (c, way) => { const s = sum(c), k = combos(c.length, s); return h('p', {}, h('b', {}, way + ': '), `${c.length} squares that add to ${s}. `, k.length === 1 ? 'Only ' + k[0] + ' works.' : 'Try ' + k.slice(0, 4).join(', ') + (k.length > 4 ? ' and ' + (k.length - 4) + ' more.' : '.')); };
       into(root, h('p', {}, 'Fill each run of white squares so that it adds up to its clue. Use 1 to 9, and never the same number twice in a run. The top-right number is for the run across, and the bottom-left number is for the run down.'),
         h('div', { class: 'kak', style: { 'grid-template-columns': `repeat(${N},1fr)`, 'max-width': N * 4.6 + 'rem' } }, cells),
-        won ? h('div', { class: 'pop' }, h('p', { class: 'say' }, 'It all adds up.'), doneNote(100)) : [h('div', { class: 'eg small' }, tip(run(sel, 1), 'Across'), tip(run(sel, n), 'Down')), h('div', { class: 'pad' }, Array.from({ length: 9 }, (_, i) => h('button', { type: 'button', onclick: () => put(i + 1) }, i + 1)), h('button', { type: 'button', class: 'rub', onclick: () => put(0) }, 'Rub out'))],
-        h('div', { class: 'row' }, !won && btn('Check my work', null, () => { shown = true; const bad = g.v.filter((v, i) => v && v !== sol[i]).length; toast(bad ? plural(bad, 'square') + ' to look at again, underlined.' : 'All good so far.'); draw(); }), !won && btn('Fill one for me', null, () => { const i = g.v[sel] !== sol[sel] ? sel : g.v.findIndex((v, i) => v !== sol[i]); if (i >= 0) { sel = i; put(sol[i]); } }), btn('New puzzle', 'again', () => start(Math.floor(Math.random() * 1e4)))));
+        won ? h('div', { class: 'pop' }, h('p', { class: 'say' }, 'It all adds up.'), doneNote(g.pts)) : [h('div', { class: 'eg small' }, tip(run(sel, 1), 'Across'), tip(run(sel, n), 'Down')), h('div', { class: 'pad' }, Array.from({ length: 9 }, (_, i) => h('button', { type: 'button', onclick: () => put(i + 1) }, i + 1)), h('button', { type: 'button', class: 'rub', onclick: () => put(0) }, 'Rub out'))],
+        h('div', { class: 'row' }, !won && btn('Check my work', null, () => { shown = true; const bad = g.v.filter((v, i) => v && v !== sol[i]).length; toast(bad ? plural(bad, 'square') + ' to look at again, underlined.' : 'All good so far.'); draw(); }), !won && btn('Fill one for me', null, () => { const i = g.v[sel] !== sol[sel] ? sel : g.v.findIndex((v, i) => v !== sol[i]); if (i >= 0) { sel = i; put(sol[i]); } }), shelfButtons(b, start, fresh, 'puzzle')));
     }
     draw();
   }
-  start(dayNum()); return root;
+  start(true); return root;
 }
 
 /* The Deep: Cthulhoo's idea and questions (woeman/cthulhoo). Rarer true answers sink you further. No clock here. */
