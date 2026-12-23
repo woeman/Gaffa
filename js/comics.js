@@ -1,4 +1,4 @@
-// The Gaffer: an invented old football man, his assistant Pip and a whippet called Var. All drawn in code.
+// The Gaffer: an invented old football man, his assistant Pip and a whippet called Var. Drawn in code until illustrated pictures arrive.
 'use strict';
 const INK = '#1d1a16', L = `stroke="${INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"`;
 const P = {
@@ -53,23 +53,34 @@ const room = (wall, rug) => `<path d="M0 236h360v80H0z" fill="${rug}"/><path d="
 const tv = `<path d="M228 150h108v70H228z" fill="#2a2f35" ${L}/><path d="M238 159h88v52h-88z" fill="#8fbf7a"/><path d="M282 159v52M270 185a12 12 0 1 0 24 0 12 12 0 1 0-24 0" stroke="#f3f6e6" stroke-width="2.5" fill="none"/><path d="M250 220l-8 34M314 220l8 34" ${L}/>`;
 const chair = `<path d="M34 262v-92q0-22 24-22h84q24 0 24 22v92z" fill="#8c4a3c" ${L}/><path d="M18 270v-54q0-14 16-14t16 14v24h100v-24q0-14 16-14t16 14v54z" fill="#a65a48" ${L}/>`;
 const STRIPS = [
-  { id: 'boxing', title: 'A foot in both camps', date: 'Today', auto: true, match: ['HUL', 'LIV'], tease: 'Which means I cannot lose. Or win.', alt: 'Pip points out that the Gaffer supports both teams on Boxing Day. He says that whoever wins, he said so. Then he admits he wants both of them to lose to the kettle.', panels: id => [
+  { id: 'boxing', title: 'A foot in both camps', date: 'Today', auto: true, match: ['HUL', 'LIV'], talk: [[['Pip', 'Hull play Liverpool on Boxing Day. You follow both, Gaffer.']], [['Gaffer', 'Which means I cannot lose.'], ['Pip', 'Or win.']], [['Gaffer', 'Whoever scores, I said they would.']]], alt: 'Pip points out that the Gaffer supports both teams on Boxing Day. He says that whoever wins, he said so. Then he admits he wants both of them to lose to the kettle.', panels: id => [
     panel(0, id, '#f6d9a4', pitch, goalposts + P.pip(108, 292, { look: 1 }) + P.gaffer(272, 296, { look: -1, arm: 'folded' }) + P.say(10, 12, 240, ['Hull play Liverpool on Boxing', 'Day. You follow both, Gaffer.'], 106, 134)),
     panel(1, id, '#bfe0dc', pitch, P.pip(82, 296, { look: 1, mood: 'flat', tablet: false }) + P.gaffer(250, 296, { look: -1, mood: 'shout', arm: 'point' }) + P.say(120, 10, 228, ['Which means I cannot lose.'], 244, 96) + P.say(14, 66, 122, ['Or win.'], 86, 134)),
     panel(2, id, '#f0b98c', room(0, '#c9a27a'), tv + chair + P.gaffer(100, 268, { mood: 'smug', arm: 'biscuit', sit: true }) + P.dog(286, 298, { look: -1, s: .82 }) + P.say(170, 14, 178, ['Whoever scores,', 'I said they would.'], 132, 96)) ] },
-  { id: 'var', title: 'Checking', date: 'Yesterday', alt: 'The Gaffer\'s whippet, Var, stares at a biscuit for a very long time and then eats the plate\'s only biscuit. The Gaffer says at least he got to a decision.', panels: id => [
+  { id: 'var', title: 'Checking', date: 'Yesterday', talk: [[['Gaffer', 'This is Var. He is very thorough.']], [[null, 'Four minutes later'], ['Var', 'Checking.']], [['Gaffer', 'Slow. But he gets there, and he never says sorry.']]], alt: 'The Gaffer\'s whippet, Var, stares at a biscuit for a very long time and then eats the plate\'s only biscuit. The Gaffer says at least he got to a decision.', panels: id => [
     panel(0, id, '#cfe3e8', room(0, '#b98d74'), P.gaffer(82, 298, { arm: 'point', look: 1 }) + P.dog(210, 298, { stare: true, s: .95 }) + P.biscuit(322, 290) + P.say(118, 12, 230, ['This is Var. He is very', 'thorough.'], 118, 112)),
     panel(1, id, '#cfe3e8', room(0, '#b98d74'), P.cap(12, 12, 196, 'Four minutes later') + P.dog(150, 296, { stare: true, s: 1.5 }) + P.biscuit(318, 286, 1.2) + P.say(222, 60, 126, ['Checking.'], 262, 136, 0)),
     panel(2, id, '#f6d9a4', room(0, '#b98d74'), P.gaffer(92, 298, { arm: 'folded', mood: 'smug' }) + P.dog(244, 298, { look: -1, s: .95 }) + `<ellipse cx="320" cy="290" rx="22" ry="8" fill="#f4efe2" ${L}/>` + P.say(128, 12, 220, ['Slow. But he gets there,', 'and he never says sorry.'], 128, 112)) ] },
-  { id: 'circle', title: 'Circling back', date: 'Monday', alt: 'Pip suggests they circle back. The Gaffer walks a full lap of the centre circle and reports that they are still losing three nil.', panels: id => [
+  { id: 'circle', title: 'Circling back', date: 'Monday', talk: [[['Pip', 'Three down at half time. Shall we circle back on tactics?']], [[null, 'So he did']], [['Gaffer', 'I have been all the way round. Still three nil.']]], alt: 'Pip suggests they circle back. The Gaffer walks a full lap of the centre circle and reports that they are still losing three nil.', panels: id => [
     panel(0, id, '#cfe3e8', pitch, P.pip(104, 294, { look: 1 }) + P.gaffer(262, 296, { look: -1, arm: 'folded' }) + P.say(10, 12, 244, ['Three down at half time. Shall', 'we circle back on tactics?'], 104, 134)),
     panel(1, id, '#f6d9a4', `<path d="M0 120h360v196H0z" fill="#86ad62"/><path d="M0 120h360" ${L}/><ellipse cx="180" cy="236" rx="140" ry="50" fill="none" stroke="#f3f6e6" stroke-width="6"/><path d="M80 262q90 48 194 4" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="3 13" stroke-linecap="round"/>`, P.gaffer(286, 236, { s: .9, look: 1, arm: 'down' }) + P.pip(74, 176, { s: .52, look: 1, mood: 'flat', tablet: false }) + P.cap(12, 12, 128, 'So he did')),
     panel(2, id, '#cfe3e8', pitch, P.pip(296, 294, { look: -1, mood: 'sad' }) + P.gaffer(124, 296, { arm: 'point', mood: 'shout' }) + P.say(16, 10, 226, ['I have been all the way', 'round. Still three nil.'], 124, 100)) ] },
-  { id: 'claim', title: 'Act of dog', date: 'Last week', on: 'insurance', alt: 'Pip fills in a claim form for a missing biscuit. Var the whippet, surrounded by crumbs, is asked if he saw anything. The insurer writes back to say that it was an act of dog.', panels: id => [
+  { id: 'claim', title: 'Act of dog', date: 'Last week', on: 'insurance', talk: [[['Pip', 'Claim form. What was lost?'], ['Gaffer', 'One biscuit. Total loss.']], [[null, 'The site survey'], ['Pip', 'Did anyone see anything?']], [['Gaffer', 'Declined. They say it was an act of dog.']]], alt: 'Pip fills in a claim form for a missing biscuit. Var the whippet, surrounded by crumbs, is asked if he saw anything. The insurer writes back to say that it was an act of dog.', panels: id => [
     panel(0, id, '#f6d9a4', room(0, '#b98d74'), P.pip(96, 294, { look: 1 }) + P.gaffer(272, 296, { look: -1, arm: 'folded' }) + P.say(10, 12, 150, ['Claim form.', 'What was lost?'], 96, 134) + P.say(176, 12, 172, ['One biscuit.', 'Total loss.'], 262, 96)),
     panel(1, id, '#cfe3e8', room(0, '#b98d74'), P.cap(12, 12, 172, 'The site survey') + P.dog(190, 296, { stare: true, s: 1.45 }) + P.pip(66, 298, { s: .8, look: 1, mood: 'flat' }) + '<path d="M286 296v.1M304 290v.1M318 300v.1M330 293v.1M296 304v.1" stroke="#c98a45" stroke-width="7" stroke-linecap="round"/>' + P.say(14, 56, 176, ['Did anyone see', 'anything?'], 66, 170)),
     panel(2, id, '#f0b98c', room(0, '#c9a27a'), P.gaffer(104, 298, { mood: 'shout', arm: 'down' }) + P.dog(272, 298, { look: -1, s: .95 }) + P.say(134, 12, 214, ['Declined. They say it', 'was an act of dog.'], 128, 100)) ] }
 ];
-// The Gaffer's head and shoulders from a strip, for beside its fixture.
-function stripPeek(s) { const id = 'p' + s.id; return h('span', { class: 'peek', 'aria-hidden': 'true', html: `<svg viewBox="168 ${318 + 118} 150 150"><defs>${P.dots(id + 'd', 'rgba(255,255,255,.42)')}</defs>${s.panels(id).join('')}</svg>` }); }
-function strip(s, size = 'h3') { const id = 'k' + s.id + Math.random().toString(36).slice(2, 6); return h('figure', { class: 'strip' }, h(size, {}, s.title), h('div', { role: 'img', 'aria-label': s.alt, html: `<svg viewBox="0 0 360 946"><defs>${P.dots(id + 'd', 'rgba(255,255,255,.42)')}</defs>${s.panels(id).join('')}</svg>` })); }
+// Illustrated strips. To switch one on, list its three pictures in the strip: art: ['art/comics/var/1.webp', 'art/comics/var/2.webp', 'art/comics/var/3.webp'].
+// Pictures are 1080 by 930 with no lettering. The words come from talk, as real text above and below the picture, so they grow with the text size and never cover a face.
+// The drawn version stays as the stand-in, also when a picture will not load.
+const drawn = s => { const id = 'k' + s.id + Math.random().toString(36).slice(2, 6); return h('div', { role: 'img', 'aria-label': s.alt, html: `<svg viewBox="0 0 360 946"><defs>${P.dots(id + 'd', 'rgba(255,255,255,.42)')}</defs>${s.panels(id).join('')}</svg>` }); };
+const illustrated = s => s.art?.length === s.talk.length;
+function pane(s, i, fail) {
+  const said = s.talk[i], cap = said.find(t => !t[0]);
+  return h('div', { class: 'pane' }, cap && h('p', { class: 'cap' }, cap[1]), h('img', { src: s.art[i], alt: i ? '' : s.alt, width: 1080, height: 930, onerror: fail }), h('div', { class: 'said' }, said.filter(t => t[0]).map(([who, t]) => h('p', { class: who === 'Pip' ? 'pip' : '' }, h('b', {}, who), h('span', {}, t)))));
+}
+function strip(s, size = 'h3') {
+  const el = h('figure', { class: 'strip' }), plain = () => into(el, h(size, {}, s.title), drawn(s));
+  if (illustrated(s)) { el.classList.add('inked'); into(el, h(size, {}, s.title), s.talk.map((_, i) => pane(s, i, () => { el.classList.remove('inked'); plain(); }))); } else plain();
+  return el;
+}

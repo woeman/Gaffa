@@ -17,6 +17,8 @@ A phone-sized morning page that opens on the news. Below that: insurance, words 
 ## The rest
 
 - `js/data-insurance.js` holds the insurance page: famous losses, odd policies, history, a quiz, trade words and made-up sites to look over. Every real item keeps its source beside it. `serious: true` means people were hurt or killed, so it is told without jokes and stays out of the orb. Nothing from the news goes in the orb either.
+- `js/data-daily.js` holds the daily cards and quizzes. `docs/daily-sources.md` has the source of each newer one.
+- `js/comics.js` holds the comics. A strip that lists three pictures in `art` (saved as `art/comics/<strip id>/1.webp` to `3.webp`, 1080 by 930, no lettering) shows them with its words as real text. Without pictures it shows a stand-in drawing.
 - `js/radio.js` and `music/` are the radio: eight slow instrumentals, off until turned on. Credits are in `music/CREDITS.md`.
 - Scores, notes, names and pictures stay on the phone that uses it. Never commit personal notes or API keys here.
 

@@ -30,9 +30,6 @@ const ukTime = iso => { const d = new Date(iso), t = d.toLocaleString('en-AU', {
 const shortDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }); };
 const shown = new Set();
 function resultText(r, open) { const [, a, x, y, b] = r, key = r.join(); if (S.spoil && !shown.has(key)) return h('span', {}, `${cname(a)} v ${cname(b)} `, h('button', { type: 'button', class: 'btn quiet', onclick: () => { shown.add(key); open(); } }, 'Show the score')); return h('span', {}, `${cname(a)} ${x}, ${cname(b)} ${y}`); }
-// The strip about this fixture, if there is one, sits on the football page.
-const matchStrip = f => f && has('comics') && STRIPS.find(s => s.match && s.match.includes(f[1]) && s.match.includes(f[2]) && (!s.auto || S.strip === 'yes'));
-function gafferOn(f) { const s = matchStrip(f); return s && h('button', { type: 'button', class: 'gaffer', onclick: () => sheet('The Gaffer', strip(s)) }, stripPeek(s), h('span', {}, h('b', {}, '“' + s.tease + '”'), h('span', {}, 'Open the strip'))); }
 // Home keeps football to one row, near the foot of the page.
 const follows = () => has('football') && S.teams.length + S.ownTeams.length > 0;
 function footballBlock() { const f = S.teams.map(nextFor).filter(Boolean).sort((a, b) => a[0].localeCompare(b[0]))[0]; return h('section', { class: 'block slim' }, goRow('ball', 'Football', f ? cname(f[1]) + ' v ' + cname(f[2]) + '. ' + when(f[0]) + '.' : 'Your teams and their results', 'football')); }
@@ -46,7 +43,7 @@ function footballPage() {
   const leagues = () => into(pickBox, ...['PL', 'CH'].map(L => h('details', { class: 'block', open: false }, h('summary', { class: 'btn wide' }, F.leagues[L] + ' teams'), h('div', { class: 'ticks' }, Object.keys(F.clubs).filter(k => club(k)[1] === L).sort((a, b) => cname(a).localeCompare(cname(b))).map(k => tick('t-' + k, cname(k), null, S.teams.includes(k), on => { S.teams = on ? S.teams.concat(k) : S.teams.filter(x => x !== k); save(); draw(); }))))));
   leagues();
   const spoil = tick('nospoil', 'No spoilers', 'Hide every score until I ask for it', S.spoil, on => { S.spoil = on; shown.clear(); save(); draw(); });
-  return page('Football', null, first ? null : spoil, h('div', { class: 'block' }, h('h2', {}, first && F.clubs[first] ? cname(first) + ' first' : 'Your teams'), list, S.teams.length ? gafferOn(nextFor(S.teams.find(nextFor))) : null), first ? spoil : null,
+  return page('Football', null, first ? null : spoil, h('div', { class: 'block' }, h('h2', {}, first && F.clubs[first] ? cname(first) + ' first' : 'Your teams'), list), first ? spoil : null,
     h('p', { class: 'note' }, 'Looked up on ' + F.checked + ' from ', h('a', { href: F.source.url, target: '_blank', rel: 'noopener' }, F.source.name), '. Kick-off times can move for television. League games only, apart from what the news page says.'),
     block('Follow someone else', h('p', {}, 'Tick as many as you like. The first one you picked comes first here.'), h('div', { style: { height: '14px' } }), pickBox, h('label', { class: 'f', for: 'own-team' }, 'Any other team'), add, h('div', { class: 'row' }, btn('Add it', 'plus', () => { const v = add.value.trim(); if (!v) { add.focus(); return; } if (!S.ownTeams.includes(v)) S.ownTeams.push(v); add.value = ''; save(); draw(); toast(v + ' added.'); }))));
 }
@@ -169,9 +166,10 @@ function puzzlesPage() { return page('Puzzles', 'New ones every day, and more wh
 /* Comics */
 function comicsPage() {
   const added = h('div'); DB.all('comic').then(a => into(added, ...a.map(c => h('figure', { class: 'strip', style: { 'margin-bottom': '20px' } }, h('h3', {}, c.title), h('img', { src: c.url, alt: c.title, style: { width: '100%', display: 'block' } })))));
-  return page('Comics', 'The Gaffer, his assistant Pip, and a whippet called Var.', added, STRIPS.filter(s => (!s.auto || S.strip === 'yes') && (!s.on || has(s.on))).map(s => h('div', { style: { 'margin-bottom': '24px' } }, h('p', { class: 'kick' }, s.date, s.auto && sample('Sample of a daily strip')), strip(s))), h('p', { class: 'note' }, 'These were drawn by hand for the prototype. In the real app a new one could be drawn from the day\'s page, and a person would say yes to it first. It would never joke about a sad story.'));
+  return page('Comics', 'The Gaffer, his assistant Pip, and a whippet called Var.', added, STRIPS.filter(s => (!s.auto || S.strip === 'yes') && (!s.on || has(s.on))).map(s => h('div', { style: { 'margin-bottom': '24px' } }, h('p', { class: 'kick' }, s.date, s.auto && sample('Sample of a daily strip')), strip(s))), h('p', { class: 'note' }, 'These are stand-in drawings until the illustrated ones are ready. In the real app a new one could be drawn from the day\'s page, and a person would say yes to it first. It would never joke about a sad story.'));
 }
-function comicBlock() { const a = STRIPS.filter(x => !x.match && (!x.on || has(x.on))); return h('section', { class: 'block' }, h('h2', {}, 'The Gaffer'), strip(a[mod(dayNum(), a.length)]), h('div', { class: 'row' }, link('The comic shelf', 'strip', 'comics'))); }
+// One strip, low on the page. Once some have pictures, only those take turns.
+function comicBlock() { const b = STRIPS.filter(x => !x.match && (!x.on || has(x.on))), a = b.some(illustrated) ? b.filter(illustrated) : b; return h('section', { class: 'block' }, h('h2', {}, 'The Gaffer'), strip(a[mod(dayNum(), a.length)]), h('div', { class: 'row' }, link('The comic shelf', 'strip', 'comics'))); }
 
 /* A note from the family */
 function noteBlock() {
@@ -217,9 +215,9 @@ function homePage() {
     h('section', { class: 'spin', 'aria-label': 'A surprise' }, h('div', { class: 'hero' }, h('div', { class: 'herotext' }, btn('Surprise me', null, orb.spin, 'main'), h('p', { class: 'small soft' }, 'Or flick the orb with your thumb.')), orb.el), lookLine),
     S.radio ? null : radioBlock(), builtBlock(),
     deckBlock(), puzzleBlock(),
-    S.note ? noteBlock() : null, has('comics') ? comicBlock() : null, has('engineering') ? h('section', { class: 'block' }, dailyCard('eng'), h('div', { class: 'row', style: { 'margin-top': '10px' } }, link('Move 100 megawatts', 'bolt', 'engineering'))) : null,
+    S.note ? noteBlock() : null, has('engineering') ? h('section', { class: 'block' }, dailyCard('eng'), h('div', { class: 'row', style: { 'margin-top': '10px' } }, link('Move 100 megawatts', 'bolt', 'engineering'))) : null,
     has('photos') || has('guitar') ? h('section', { class: 'block' }, has('photos') && goRow('cam', 'Make a postcard', 'Or a comic, from any photo', 'pictures'), has('guitar') && goRow('guitar', 'Riff of the week', RIFFS[mod(weekNum(), RIFFS.length)].name, 'guitar')) : null,
-    has('work') ? plateBlock() : null, follows() ? footballBlock() : null, h('footer', { class: 'foot' }, h('p', { class: 'say' }, 'That\'s your lot for today.'), h('p', { class: 'soft' }, 'See you tomorrow.')));
+    has('work') ? plateBlock() : null, has('comics') ? comicBlock() : null, follows() ? footballBlock() : null, h('footer', { class: 'foot' }, h('p', { class: 'say' }, 'That\'s your lot for today.'), h('p', { class: 'soft' }, 'See you tomorrow.')));
 }
 
 /* First visit: the page is ready, and this says so once */
