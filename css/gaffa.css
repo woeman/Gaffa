@@ -377,3 +377,4 @@ html[data-size=large] .pager svg{display:none}html[data-size=large] .pager .btn{
 .tile svg{width:38px;height:38px;color:var(--accent)}.tile b{font:600 .85rem/1.15 var(--body)}.tile small{font-size:.76rem;line-height:1.2;color:var(--ink2)}.tile:active{background:var(--raise)}
 .under{margin-top:14px}.week{border-top:1px solid var(--line);padding-top:10px}
 .page>.block:first-child{border-top:0;padding-top:4px}
+[data-look=archive] .keys .k2{font-size:min(.76rem,14px);letter-spacing:-.05em}
