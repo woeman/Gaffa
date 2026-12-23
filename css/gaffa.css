@@ -211,15 +211,15 @@ dialog::backdrop{background:rgba(8,8,8,.62)}
 .big{font:var(--dw) 4.4rem/1 var(--display);letter-spacing:var(--dt)}
 
 /* Five letters */
-.fl{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:21rem;margin:12px auto 18px}
-.fl i{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line2);font:700 1.7rem/1 var(--label);font-style:normal;text-transform:uppercase;border-radius:min(var(--r),10px);background:var(--solid)}
-.fl .a{background:#2c6b38;border-color:#2c6b38;color:#fff}.fl .b{background:#f1c04b;border-color:#a87a0c;color:#221a05;border-style:double;border-width:5px}.fl .c{background:var(--raise);color:var(--ink2);border-color:var(--line)}
+.fl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,20rem,max(230px,calc((100vh - 370px)*.82)));width:min(100%,20rem,max(230px,calc((100dvh - 370px)*.82)));margin:4px auto 14px}
+.fl i{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line2);font:700 min(1.7rem,34px)/1 var(--label);font-style:normal;text-transform:uppercase;border-radius:min(var(--r),10px);background:var(--solid)}
+.fl .a{background:#2c6b38;border-color:#2c6b38;color:#fff;box-shadow:inset 0 -6px 0 -1px #fff}.fl .b{background:#f1c04b;border-color:#a87a0c;color:#221a05;border-style:double;border-width:5px}.fl .c{background:var(--raise);color:var(--ink2);border-color:var(--line)}
 .fl .now{border-color:var(--accent);border-width:3px}
-.keys{display:grid;gap:7px;margin:0 -12px}
-.keys div{display:flex;gap:5px;justify-content:center}
-.keys button{flex:1 1 0;max-width:3.1rem;height:3.05rem;min-height:52px;padding:0;border:1px solid var(--line2);background:var(--solid);font:700 1.12rem/1 var(--label);text-transform:uppercase;border-radius:min(var(--r),9px)}
+.keys{display:grid;gap:6px;margin:0 -15px}
+.keys div{display:flex;gap:4px;justify-content:center}
+.keys button{flex:1 1 0;max-width:3.1rem;height:56px;padding:0;border:1px solid var(--line2);background:var(--solid);font:700 min(1.2rem,25px)/1 var(--label);text-transform:uppercase;border-radius:min(var(--r),9px)}
 .keys .k2{flex:1.9 1 0;max-width:5rem;font-size:min(.86rem,16px);letter-spacing:-.01em;overflow-wrap:normal;word-break:normal;text-transform:none}
-.keys .a{background:#2c6b38;color:#fff}.keys .b{background:#f1c04b;color:#221a05}.keys .c{opacity:.42}
+.keys .a{background:#2c6b38;color:#fff;box-shadow:inset 0 -6px 0 -1px #fff}.keys .b{background:#f1c04b;color:#221a05}.keys .c{opacity:.42}
 
 /* Number grids */
 .sud{display:grid;border:3px solid var(--ink);margin:14px auto;background:var(--solid);width:100%;max-width:30rem}
@@ -302,7 +302,7 @@ dialog::backdrop{background:rgba(8,8,8,.62)}
 .toast{position:fixed;left:16px;right:16px;bottom:22px;z-index:60;max-width:560px;margin:auto;padding:16px 20px;background:var(--ink);color:var(--solid);font:600 1rem/1.35 var(--label);border-radius:min(var(--r),14px);text-align:center}
 .pop{animation:pop .4s both}
 @keyframes pop{from{transform:translateY(12px);opacity:0}}
-@media(max-width:350px),(max-width:420px){html[data-size=largest] .keys{gap:5px}html[data-size=largest] .volts{grid-template-columns:repeat(3,1fr)}html[data-size=largest] .side{grid-template-columns:46px 1fr auto}html[data-size=largest] .side .scarf{width:46px}}
+@media(max-width:350px),(max-width:420px){html[data-size=largest] .volts{grid-template-columns:repeat(3,1fr)}html[data-size=largest] .side{grid-template-columns:46px 1fr auto}html[data-size=largest] .side .scarf{width:46px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 .note+.block,.tick+.block,.note+section{margin-top:28px}
 [data-look=archive] .mini{filter:brightness(1.7)}
@@ -323,3 +323,5 @@ dialog::backdrop{background:rgba(8,8,8,.62)}
 .fold{cursor:pointer;min-height:48px;list-style:none;padding-right:34px;position:relative}.fold::-webkit-details-marker,summary.btn::-webkit-details-marker{display:none}
 .fold::after{content:'+';position:absolute;right:4px;top:0;font:600 1.6rem/1.2 var(--label);color:var(--accent)}details[open]>.fold::after{content:'\2212'}
 summary.btn{list-style:none;cursor:pointer}
+.page.game>h1{font-size:1.5rem;margin:12px 0 6px}
+.one{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center}.one .ic svg{width:64px;height:64px;color:var(--accent)}.one .say{margin-bottom:4px}
