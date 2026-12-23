@@ -80,7 +80,7 @@ const Front = (() => {
     if (trial && st.day) return say('Sample stories, to show the page with four. They are from ' + date(st.day.iso) + '.');
     if (!st.day) return st.state === 'loading' ? say('Fetching the news…') : say((st.state === 'offline' ? 'The news could not be reached just now.' : 'The morning\'s stories are not in yet.') + ' These were looked up by hand on ' + NEWS.checked + '.', true);
     const old = age(st.day.iso), from = old > 0 ? 'These stories are from ' + date(st.day.iso) + '.' : old < 0 ? 'Stories for ' + date(st.day.iso) + '.' : 'Today\'s news.';
-    if (st.state !== 'offline' && old === 0) return h('h2', { class: 'over' }, 'This morning');
+    if (st.state !== 'offline' && old === 0) return null; // the ordinary case: each story already carries its date
     return st.state === 'offline' ? say(from + ' The news could not be reached just now, so this is the last copy saved.', true) : old > 0 && st.state === 'live' ? say('Today\'s news is not in yet. ' + from) : say(from);
   }
 
@@ -106,21 +106,15 @@ const Front = (() => {
   }
   function lensFold(s) {
     if (!s.lens?.all?.length && !s.lens?.spot) return null; let full = false;
-    return h('details', { class: 'lensfold', ontoggle: e => { if (e.currentTarget.open && !full) { full = true; e.currentTarget.append(lenses(s)); } } }, h('summary', { class: 'fold' }, h('h4', {}, 'Lenses')));
+    return h('details', { class: 'lensfold', ontoggle: e => { if (e.currentTarget.open && !full) { full = true; e.currentTarget.append(lenses(s)); } } }, h('summary', { class: 'fold' }, h('h4', {}, 'Look through a lens')));
   }
-  // The lead has its picture, summary and why. The others are a row each, and the whole row opens the story.
-  function card(s, i) {
-    const to = '#story/' + st.day.stories.indexOf(s);
-    if (i) return h('article', { class: 'story next1' }, plate(s, true), h('p', { class: 'kick' }, s.topic), h('h3', {}, h('a', { href: to }, s.title)), h('p', { class: 'sum' }, s.why || s.summary), h('span', { class: 'on', 'aria-hidden': 'true' }, 'Read on'), lensFold(s));
-    return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic), h('h2', {}, h('a', { href: to }, s.title)), h('p', { class: 'sum' }, s.summary), why(s), by(s),
-      h('div', { class: 'row' }, s.long.length ? link('Read the story', null, to.slice(1), 'main') : out(s), aloud(s)), s.sad ? lensFold(s) : lenses(s));
+  // One story to a card.
+  function card(s) {
+    const to = 'story/' + st.day.stories.indexOf(s);
+    return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic, h('span', {}, s.from + ', ' + date(st.day.iso, { day: 'numeric', month: 'long' }))), h('h2', {}, h('a', { href: '#' + to }, s.title)), h('p', { class: 'sum' }, s.summary), s.long.length ? null : why(s), // it is in the full story
+      h('div', { class: 'row' }, s.long.length ? link('Read the story', null, to, 'main') : out(s), aloud(s)), lensFold(s));
   }
-  const credit = () => st.day && h('p', { class: 'by fine' }, (wanted().some(s => s.lens?.all.length) ? 'Summaries and lenses' : 'Summaries') + ' written by AI from the linked reports.' + (wanted().some(s => s.art) ? ' Engravings from The Cedent.' : ''));
-  // If nothing has ever been fetched, the hand-written items stand in.
-  function handCards() {
-    const a = newsFor().filter(i => i.topic !== 'football'), b = a.length ? a : NEWS.items.filter(i => i.topic !== 'football');
-    return b.slice(0, 4).map((i, n) => h('article', { class: n ? 'story' : 'story lead1' }, h('p', { class: 'kick' }, itemKick(i)), h(n ? 'h3' : 'h2', {}, i.title), !n && h('p', { class: 'sum' }, i.text), h('p', { class: 'by' }, i.src[0][0]))).concat(h('div', { class: 'row' }, link('Read them in full', 'news', 'news', 'main')));
-  }
+  const credit = () => h('p', { class: 'by fine' }, 'Summaries and lenses are written by AI from the linked reports.' + (wanted().some(s => s.art) ? ' Engravings are from The Cedent.' : ''));
 
   /* Market numbers */
   const HOW = { oil: ['Brent oil', v => 'US$' + v.toFixed(2)], us10y: ['US 10-year yield', v => v.toFixed(2) + '%'], btc: ['Bitcoin', v => 'US$' + Math.round(v).toLocaleString('en-AU')], audusd: ['Australian dollar', v => 'US ' + (v * 100).toFixed(2) + 'c'] };
@@ -138,23 +132,47 @@ const Front = (() => {
     svg.append(S('path', { class: 'line', d: 'M' + line }), S('circle', { cx: x(end).toFixed(1), cy: y(a[end]).toFixed(1), r: 3.5 }));
     return svg;
   }
-  function numberRow(i, full) {
+  function numberRow(i) {
     const [name, f] = shown(i), n = i.id === 'us10y' || i.pct == null ? i.change : i.pct;
-    return row(name, f(i.value), i.pct != null ? shift(i.pct, '%', 1) : shift(i.change, i.id === 'us10y' ? ' points' : '', 2), n, yearLine(i), i.meaning && h('p', {}, i.meaning), full && i.why && h('p', {}, i.why),
-      full && i.avg != null && i.low != null && i.high != null && h('p', { class: 'by' }, `Past year: low ${f(i.low)}, average ${f(i.avg)}, high ${f(i.high)}.`), age(i.asOf) > 1 && h('p', { class: 'by' }, 'As of ' + short(i.asOf) + '.'));
+    return row(name, f(i.value), i.pct != null ? shift(i.pct, '%', 1) : shift(i.change, i.id === 'us10y' ? ' points' : '', 2), n, yearLine(i), i.meaning && h('p', {}, i.meaning), age(i.asOf) > 1 && h('p', { class: 'by' }, 'As of ' + short(i.asOf) + '.'));
+  }
+  function numberMore(i) {
+    const [name, f] = shown(i), year = i.avg != null && i.low != null && i.high != null; if (!i.why && !year) return null;
+    return h('li', {}, h('h4', {}, name), i.why && h('p', {}, i.why), year && h('p', { class: 'by' }, `Past year: low ${f(i.low)}, average ${f(i.avg)}, high ${f(i.high)}.`));
   }
   const sources = () => [...new Map(st.nums.filter(i => i.from).map(i => [i.from, i.link]))].flatMap(([name, to], n) => [n ? ' · ' : '', to ? h('a', { href: to, target: '_blank', rel: 'noopener' }, name) : name]);
-  function numbers(full) {
+  // Two prices to a card, so each keeps its chart and its line on what it means.
+  const pairs = () => { const n = has('markets') && st.nums ? Math.ceil(st.nums.length / 2) : 1; return numbers() ? Array.from({ length: n }, (_, i) => () => numbers(i)) : []; };
+  function numbers(part = 0) {
     if (!has('markets')) return null;
-    const wrap = (...x) => h('section', { class: 'nums', 'aria-label': 'Market numbers' }, h('h3', { class: 'over' }, 'The numbers'), x);
-    if (st.nums) return wrap(h('ul', {}, st.nums.map(i => numberRow(i, full))), st.nums.some(i => i.year?.length > 7) && h('p', { class: 'by' }, 'Each line is the past year and the dashes are its average. Up or down is since the price before.'), h('p', { class: 'by from' }, sources()));
+    const wrap = (...x) => h('section', { class: 'nums', 'aria-label': 'Market numbers' }, h('h2', { class: 'over' }, 'The numbers'), x);
+    const some = st.nums?.slice(part * 2, part * 2 + 2);
+    if (some) return wrap(h('ul', {}, some.map(numberRow)), h('details', {}, h('summary', { class: 'fold' }, h('h4', {}, 'What moved them')), h('ul', { class: 'moved' }, some.map(numberMore)), some.some(i => i.year?.length > 7) && h('p', { class: 'by' }, 'Each line is the past year and the dashes are its average. Up or down is since the price before.'), h('p', { class: 'by from' }, sources())));
     const c = NEWS.closes; if (!c || age(c.date) > 3 || st.state === 'loading') return null; // too old to be worth a place
     return wrap(h('ul', {}, c.items.map(([n, v, p]) => row(n, v, shift(p, '%', 1), p, null))), h('p', { class: 'by' }, 'Closing figures for ' + short(c.date) + ', looked up by hand. ', h('a', { href: c.src[1], target: '_blank', rel: 'noopener' }, c.src[0])));
   }
 
   /* The views */
-  const home = () => { const el = h('section', { class: 'front', 'aria-label': 'The news' }); return live(el, () => into(el, fresh(), ...(st.day ? [...wanted().map(card), credit()] : st.state === 'loading' ? [h('div', { class: 'hold', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))] : handCards()), numbers(), st.state === 'loading' && !st.day ? null : h('div', { class: 'row' }, link('All the news', 'news', 'news', 'wide')))); };
-  const top = () => { const el = h('div', { class: 'front' }); return live(el, () => into(el, fresh(), ...(st.day ? [...wanted().map(card), credit()] : []), st.day?.watch && age(st.day.watch.date) <= 0 && h('article', { class: 'story' }, h('p', { class: 'kick' }, 'One to watch, ' + date(st.day.watch.date)), h('p', { class: 'sum' }, st.day.watch.text), st.day.watch.from && h('p', { class: 'by' }, st.day.watch.link ? h('a', { href: st.day.watch.link, target: '_blank', rel: 'noopener' }, st.day.watch.from) : st.day.watch.from)), numbers(true))); };
+  // The first page's one line: the lead story, or where it has got to.
+  function lead() {
+    const el = h('div', { class: 'headline' });
+    return live(el, () => {
+      const s = st.day && wanted()[0], hand = !s && newsFor().find(i => i.topic !== 'football'), old = s ? age(st.day.iso) : 0, kick = trial ? 'Sample story' : !s ? (hand ? 'Looked up on ' + NEWS.checked : 'The news') : old > 0 ? 'News from ' + date(st.day.iso) : 'Today\'s news';
+      into(el, h('p', { class: 'kick' }, kick), h('h2', {}, h('a', { href: '#news' }, s ? s.title : st.state === 'loading' ? 'Fetching the news…' : hand ? hand.title : 'Open the news')), h('span', { class: 'on', 'aria-hidden': 'true' }, 'Open the news', ic('next')));
+    });
+  }
+  // The News page: a story to a card, then the prices, then what else there is.
+  function cards(byHand) {
+    const d = deck('news');
+    return live(d, () => {
+      const w = st.day?.watch, soon = w && age(w.date) <= 0;
+      const more = () => h('div', {}, soon && h('article', { class: 'story lead1' }, h('p', { class: 'kick' }, 'One to watch, ' + date(w.date)), h('p', { class: 'say' }, w.text), w.from && h('p', { class: 'by' }, w.link ? h('a', { href: w.link, target: '_blank', rel: 'noopener' }, w.from) : w.from)),
+        goRow('globe', 'Japan, Korea and insurance', 'Looked up by hand on ' + NEWS.checked, 'brief'), has('work') && goRow('pen', 'What\'s on your plate?', 'Lean those stories your way', 'plate'), credit());
+      const list = st.day ? wanted().map(s => () => card(s)) : st.state === 'loading' ? [() => h('div', { class: 'hold', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))] : byHand();
+      const first = list[0] || (() => h('p', {}, 'There is nothing here with the interests you have picked.')); list[0] = () => h('div', {}, fresh(), first());
+      d.set([...list, ...pairs(), st.day && more]);
+    });
+  }
   function story() {
     const el = h('div', { class: 'read' }), n = +(location.hash.split('/')[1] || 0), wasFor = st.day?.iso;
     return live(el, () => {
@@ -162,8 +180,8 @@ const Front = (() => {
       const s = st.day?.stories[n]; if (!s) { into(el, h('h1', { style: { 'font-size': '2.25rem', margin: '22px 0 10px' } }, 'News'), h('p', {}, st.state === 'loading' ? 'Fetching the story…' : st.day ? 'That story is not here any more.' : 'The news could not be reached just now.'), h('div', { class: 'row' }, link('All the news', 'news', 'news', 'main'))); return; }
       const all = wanted(), next = all[all.indexOf(s) + 1], whole = () => [s.title, s.summary, s.why, ...s.long.map(p => p.text)].join('. ').replace(/([.!?])\. /g, '$1 ');
       into(el, h('p', { class: 'kick', style: { margin: '22px 0 0' } }, s.topic), h('h1', {}, s.title), by(s), plate(s), h('p', { class: 'lead' }, s.summary), why(s), h('div', { class: 'row' }, Voice.button(whole)), s.long.map(p => [p.heading && h('h2', {}, p.heading), h('p', { class: 'para' }, p.text)]), lensFold(s), s.src.length ? srcs(s.src) : null,
-        h('div', { class: 'row', style: { 'margin-top': '26px' } }, next ? link('Next: ' + next.title, 'next', 'story/' + st.day.stories.indexOf(next), 'wide main') : link('All the news', 'news', 'news', 'wide main'), link('Back to home', 'back', 'home', 'wide')));
+        h('div', { class: 'row', style: { 'margin-top': '26px' } }, next ? link('Next: ' + next.title, 'next', 'story/' + st.day.stories.indexOf(next), 'wide main') : null, link('All the news', 'back', 'news', next ? 'wide' : 'wide main')));
     });
   }
-  return { home, top, story, forget() { try { localStorage.removeItem(SAVED); } catch {} } };
+  return { lead, cards, story, forget() { try { localStorage.removeItem(SAVED); } catch {} } };
 })();

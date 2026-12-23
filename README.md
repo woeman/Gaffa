@@ -1,16 +1,25 @@
 # Gaffa
 
-A phone-sized morning page that opens on the news. Below that: insurance, words and facts, puzzles, comics, pictures, a guitar riff, a radio and a little football.
+A phone-sized morning app. It opens on a big orb with the day's headline under it. A bar along the bottom leads to the news, insurance, things to play, and everything else: comics, pictures, a guitar riff, a radio and a little football.
 
 - `index.html` is the page. There is no build step. When a file in `js/` or `css/` changes, raise the `?v=` numbers in it together, so phones never mix old and new files.
 - `js/` holds the code and the hand-written data, `css/` the four looks, `art/` the pictures, `guitar/` the sounds.
+
+## Pages, cards and the orb
+
+- `js/pages.js` holds the bottom bar (`TABS`), the one orb at the top of every page, and `deck()`, which shows a page as cards: one at a time, with Back, a count and Next. The card number is in the address (`#news/2`), so coming back from a story returns to it. Swiping sideways, or the arrow keys, turns the card, and past the last card moves along the bar. Every swipe also has a button.
+- The first page must fit the screen without scrolling. Other pages are kept short, and only a full story, a lens, the settings and the long lists should need much scrolling.
+- A page belongs under a tab through `UNDER` in `js/pages.js`. Anything not listed is under More. If insurance is switched off, its tab goes too.
+- `js/surprise.js` is what a flick of the orb brings up: a word, an idiom or a fact from Lull. Nothing repeats until everything has been out once, apart from the word and idiom of the day, which can each turn up once a day. Three times in four it picks from the topics ticked under "What you like"; with none ticked it mixes everything. An interest that is switched off takes its topic with it.
+- `js/data-lull-facts.js` is a fixed copy made by `node tools/lull-facts.mjs ../lull` from Lull's almanac and its live stations. Each station fact keeps its source. Do not edit it by hand.
+- `tools/fit.html` opens every page at 390 x 844, 360 x 640 and 1280 x 800, in all four looks and text sizes, and lists anything that does not fit, along with checks on the orb, the cards and the keys. It takes about three minutes; `?quick=1` tries the small phone only. Run it before each release.
 
 ## The news
 
 - `js/news.js` reads the stories that [Lull](https://github.com/woeman/lull) publishes each morning at `https://woeman.github.io/lull/data/daily/`: `index.json`, the newest `YYYY-MM-DD.json`, and `markets.json` if it is there. Gaffa has no API key and must never have one.
 - Two shapes work. One story in the file's top level (the first version), or a `stories` list of up to four with a `long` read each. `docs/daily-news.md` in the Lull repository describes the fields.
-- The home page shows the lead with its picture, then a row for each other story. A story about a death or an injury never gets a picture. Each price in `markets.json` is drawn with its past year (`year`, one value a week) and a dashed average (`yearAverage`); without those it is just the figure.
-- Lenses come from `frameworks` and `spotlight`, inside each story or at the top of a one-story file. The lead shows them open, the others behind a "Lenses" row, and a story without any shows nothing. On a story about a death or an injury they start closed.
+- The first page shows the lead's headline. The News page has a card for each story, then the prices, two to a card. A story about a death or an injury never gets a picture. Each price in `markets.json` is drawn with its past year (`year`, one value a week) and a dashed average (`yearAverage`); without those it is just the figure.
+- Lenses come from `frameworks` and `spotlight`, inside each story or at the top of a one-story file. Each story has them behind "Look through a lens", and a story without any shows nothing.
 - Everything fetched is shown as plain text. Links must be https. Pictures come only from Lull's `data/daily/art/`, and a story about a death or an injury runs without one.
 - The page always says which day the stories are from. If they cannot be reached it shows the last copy saved on the phone, and failing that the hand-written items.
 - `index.html?sample=news` shows four sample stories from `tools/sample-news/`.
@@ -24,7 +33,7 @@ A phone-sized morning page that opens on the news. Below that: insurance, words 
 
 ## The rest
 
-- `js/data-insurance.js` holds the insurance page: famous losses, odd policies, history, a quiz, trade words and made-up sites to look over. Every real item keeps its source beside it. `serious: true` means people were hurt or killed, so it is told without jokes and stays out of the orb. Nothing from the news goes in the orb either.
+- `js/data-insurance.js` holds the insurance page: famous losses, odd policies, history, a quiz, trade words and made-up sites to look over. Every real item keeps its source beside it. `serious: true` means people were hurt or killed, so it is told without jokes. Nothing from the news or the insurance pages goes in the orb.
 - `js/data-daily.js` holds the daily cards and quizzes. `docs/daily-sources.md` has the source of each newer one.
 - `js/comics.js` holds the comics. A strip that lists three pictures in `art` (saved as `art/comics/<strip id>/1.webp` to `3.webp`, 1080 by 930, no lettering) shows them with its words as real text. Without pictures it shows a stand-in drawing.
 - `js/radio.js` and `music/` are the radio: eight slow instrumentals, off until turned on. Credits are in `music/CREDITS.md`.

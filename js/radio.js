@@ -12,7 +12,7 @@ const TUNES = [
 ];
 const Radio = (() => {
   const LEVEL = .8, held = new Set(), subs = new Set();
-  let a = null, ramp = 0, wanted = false, waiting = false, dock = null, knob = null;
+  let a = null, ramp = 0, wanted = false, waiting = false, knob = null;
   const on = () => !!S.radio?.on, at = () => mod(S.radio?.k || 0, TUNES.length);
   function put(o) { S.radio = Object.assign({ on: false, k: 0 }, S.radio, o); save(); }
   function el() {
@@ -51,21 +51,15 @@ const Radio = (() => {
     try { m.metadata = new MediaMetadata({ title: TUNES[at()][1], artist: 'Gaffa radio' }); for (const [k, f] of [['play', sound], ['pause', stop], ['nexttrack', () => tune(at() + 1)], ['previoustrack', () => tune(at() - 1)]]) m.setActionHandler(k, f); } catch {}
   }
   function draw() {
-    document.documentElement.toggleAttribute('data-dock', on());
-    if (knob) { knob.setAttribute('aria-pressed', String(on())); knob.setAttribute('aria-label', on() ? 'Turn the radio off' : 'Turn the radio on'); }
-    if (dock) {
-      dock.hidden = !on(); const idle = !wanted && !held.size;
-      into(dock, h('div', {}, idle ? h('button', { type: 'button', onclick: start }, ic('play'), 'Play') : h('button', { type: 'button', onclick: stop }, ic('stop'), 'Off'),
-        h('button', { type: 'button', class: 'now', 'aria-label': TUNES[at()][1] + '. Choose another tune', onclick: list }, h('b', {}, TUNES[at()][1]), h('span', {}, waiting ? 'Tap to start' : held.size ? 'Waiting its turn' : idle ? 'Paused' : 'Choose a tune')),
-        h('button', { type: 'button', onclick: () => { held.clear(); tune(at() + 1); } }, 'Next', ic('skip'))));
-    }
+    if (knob) { knob.classList.toggle('on', on()); knob.setAttribute('aria-label', on() ? 'Radio. ' + TUNES[at()][1] + ' is on' : 'Radio. It is off'); }
     subs.forEach(f => f());
   }
   function list() {
     const el = h('div', { 'data-radio': '' });
     const show = () => {
       if (!el.isConnected && el.childNodes.length) { subs.delete(show); return; }
-      into(el, h('div', { class: 'row' }, btn(on() ? 'Turn it off' : 'Turn it on', on() ? 'stop' : 'play', toggle, 'main wide')), h('div', { class: 'tunes' }, TUNES.map(([, t, s], i) => { const now = on() && i === at(); return h('button', { type: 'button', class: 'go', 'aria-current': now ? 'true' : null, onclick: () => { held.clear(); Voice.stop(); tune(i); } }, h('span', { class: 'ic', html: ICON[now ? 'say' : 'play'] }), h('span', {}, h('b', {}, t), h('span', {}, now ? 'On now' : s))); })), h('p', { class: 'note' }, 'Each one runs two or three minutes, then the next begins. It goes quiet for the reading voice and the guitar.'));
+      const idle = on() && !wanted && !held.size;
+      into(el, on() && h('p', { class: 'eg', style: { 'margin-top': 0 } }, h('b', {}, TUNES[at()][1] + '. '), held.size ? 'Waiting its turn.' : idle ? 'Paused.' : 'On now.'), h('div', { class: 'row' }, idle ? btn('Play', 'play', start, 'main') : btn(on() ? 'Turn it off' : 'Turn it on', on() ? 'stop' : 'play', toggle, 'main'), on() && btn('Next tune', 'skip', () => { held.clear(); tune(at() + 1); })), h('div', { class: 'tunes' }, TUNES.map(([, t, s], i) => { const now = on() && i === at(); return h('button', { type: 'button', class: 'go', 'aria-current': now ? 'true' : null, onclick: () => { held.clear(); Voice.stop(); tune(i); } }, h('span', { class: 'ic', html: ICON[now ? 'say' : 'play'] }), h('span', {}, h('b', {}, t), h('span', {}, now ? 'On now' : s))); })), h('p', { class: 'note' }, 'Each one runs two or three minutes, then the next begins. It goes quiet for the reading voice and the guitar.'));
     };
     subs.add(show); sheet('The radio', el); show();
   }
@@ -73,13 +67,7 @@ const Radio = (() => {
     toggle, list, start, on, playing: () => !!a && !a.paused,
     hold(who) { held.add(who); hush(250); draw(); },
     free(who) { if (held.delete(who) && !held.size && on()) sound(); },
-    mount(button, bar) { knob = button; dock = bar; if (on()) wait(); else draw(); },
+    mount(button) { knob = button; if (on()) wait(); else draw(); },
     reset() { hush(200); waiting = false; draw(); }
   };
 })();
-// On the home page until the radio has been tried once.
-function radioBlock() {
-  const el = h('section', { class: 'block', 'data-radio': '' });
-  into(el, h('h2', {}, 'There\'s a radio'), h('p', {}, 'Eight slow jazz tunes. No adverts, no phone-ins and nobody called Gaz.'), h('div', { class: 'row' }, btn('Turn it on', 'radio', () => { Radio.start(); el.remove(); }, 'main'), btn('See the tunes', null, Radio.list)));
-  return el;
-}

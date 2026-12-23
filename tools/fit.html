@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Opens every page at phone and computer sizes and says what does not fit. Open tools/fit.html from a web server or the test link.
+     The first page must fit without scrolling. Every page must keep to the width of the screen, show the orb at the top and the bar at the bottom, and run without errors.
+     It also flicks the orb, turns the cards and moves along the bar. ?quick=1 tries the small phone only. It uses this browser's saved settings, and puts them back at the end. -->
+<html lang="en-AU"><meta charset="utf-8"><title>Does Gaffa fit?</title>
+<style>body{font:16px/1.5 system-ui;margin:20px}iframe{position:absolute;left:0;top:0;opacity:.01;pointer-events:none;border:0}pre{white-space:pre-wrap}</style>
+<h1 id="sum">Checking…</h1><pre id="out"></pre>
+<script>
+const q = new URLSearchParams(location.search), KEY = 'gaffa-v1', kept = localStorage.getItem(KEY), out = document.getElementById('out'), bad = [], long = {}; let n = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms)), say = (ok, t) => { n++; if (!ok) { bad.push(t); out.append('✗ ' + t + '\n'); } };
+const SIZES = q.get('quick') ? [[360, 640]] : [[390, 844], [360, 640], [1280, 800]], LOOKS = ['ink', 'glass', 'swiss', 'archive'], TEXT = ['normal', 'large', 'largest'];
+async function open(w, h, set) {
+  localStorage.setItem(KEY, JSON.stringify(set)); const f = document.createElement('iframe'); f.width = w; f.height = h; document.body.append(f);
+  await new Promise(r => { f.onload = r; f.src = '../index.html?sample=news'; }); const win = f.contentWindow; win.addEventListener('error', e => say(false, 'Script error: ' + e.message)); win.addEventListener('unhandledrejection', e => say(false, 'Script error: ' + e.reason));
+  await win.document.fonts.ready; await wait(500); return { f, win, d: win.document };
+}
+const go = async (win, p) => { win.location.hash = p; await wait(60); };
+(async () => {
+  try {
+    for (const [w, h] of SIZES) for (const look of LOOKS) for (const size of TEXT) {
+      const { f, win, d } = await open(w, h, { look, size, done: true }), name = `${w} x ${h}, ${look}, ${size}`, pages = [...new Set(win.eval('Object.keys(PAGES)'))].filter(p => p !== 'story').concat('story/0', 'news/2', 'news/5', 'insurance/5');
+      say(!d.querySelector('main').textContent.includes('Opening Gaffa'), name + ': the app did not start');
+      for (const p of pages) {
+        await go(win, p); const doc = d.documentElement, orb = d.querySelector('.grip').getBoundingClientRect(), tabs = d.querySelector('.tabs').getBoundingClientRect(), over = doc.scrollHeight - win.innerHeight;
+        const wide = [...d.querySelectorAll('main *,.bar *,.tabs *,.otext *')].find(e => e.getBoundingClientRect().right > win.innerWidth + 1 && !e.closest('.tab') && e.getClientRects().length); say(!wide, `${name}: #${p} is wider than the screen, at ${wide?.tagName} ${wide?.className} "${wide?.textContent.slice(0, 30)}"`);
+        say(orb.top >= 40 && orb.bottom < h && orb.width > 40, `${name}: the orb is not at the top of #${p}`);
+        say(Math.abs(tabs.bottom - win.innerHeight) < 1.5 && d.querySelectorAll('.tabs [aria-current]').length === 1, `${name}: the bar is wrong on #${p}`);
+        for (const b of d.querySelectorAll('.tabs span,.tile b,.pager .btn span,.bar button')) if (b.scrollWidth > b.clientWidth + 1 && b.clientWidth) say(false, `${name}: "${b.textContent}" is cut off on #${p}`);
+        if (p === 'home') say(over <= (size === 'largest' && h < 700 ? 200 : 1), `${name}: the first page scrolls by ${over}`);
+        if (size === 'normal' && look === 'ink' && over > 1) (long[`${w} x ${h}`] ||= []).push(p + ' ' + over);
+      }
+      if (look === 'ink' || size === 'normal') {
+        await go(win, 'home'); d.querySelector('.grip').click(); await wait(1000); const c = d.querySelector('.orbcard'); say(c, name + ': the orb said nothing');
+        if (c) { const a = c.textContent, r = c.getBoundingClientRect(), o = d.querySelector('.grip').getBoundingClientRect(); await wait(350); say(o.bottom < r.top + 30 || d.querySelector('.grip').getBoundingClientRect().bottom < r.top + 30, name + ': the card covers the orb'); [...c.querySelectorAll('button')].find(b => b.textContent.includes('Another')).click(); await wait(1000); say(c.textContent !== a, name + ': the same thing came up twice'); [...c.querySelectorAll('button')].find(b => b.textContent === 'Close').click(); say(!d.querySelector('.orbcard'), name + ': the card did not close'); }
+      }
+      f.remove();
+    }
+    const { f, win, d } = await open(390, 844, { look: 'ink', done: true }), key = k => d.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true }));
+    const at = () => win.location.hash; await go(win, 'news'); key('ArrowRight'); say(at() === '#news/2', 'Right arrow did not turn the card: ' + at()); key('ArrowLeft'); key('ArrowLeft'); await wait(60); say(at() === '#home', 'Left arrow did not go back a page: ' + at());
+    const swipe = (x0, x1) => { const m = d.querySelector('.headline') || d.querySelector('.card'), t = x => new win.Touch({ identifier: 1, target: m, clientX: x, clientY: 400 }); m.dispatchEvent(new win.TouchEvent('touchstart', { touches: [t(x0)], changedTouches: [t(x0)], bubbles: true })); m.dispatchEvent(new win.TouchEvent('touchend', { touches: [], changedTouches: [t(x1)], bubbles: true })); };
+    if (win.Touch) { swipe(300, 120); await wait(60); say(at() === '#news', 'A swipe did not open the news: ' + at()); }
+    // The orb: nothing twice until everything has been out, and a clear lean towards what is ticked.
+    const r = win.eval(`(() => { S.orbSeen = []; S.orbDay = { d: dayNum(), out: ['w:' + LULL.words[mod(dayNum(), LULL.words.length)].word, 'i:' + LULL.idioms[mod(dayNum() * 7, LULL.idioms.length)].idiom] }; const n = Surprise.size(), ids = Array.from({ length: n }, () => Surprise.pick().id); S.orbSeen = []; S.likes = ['space']; const like = Array.from({ length: 16 }, () => Surprise.pick()).filter(x => x.topic === 'space').length; S.likes = []; S.picks = S.picks.filter(x => x !== 'words'); S.orbSeen = []; const w = Array.from({ length: 100 }, () => Surprise.pick()).filter(x => x.topic === 'words').length; return [n, new Set(ids).size, like, w]; })()`);
+    say(r[1] === r[0], `The orb repeated itself: ${r[1]} different out of ${r[0]}`); say(r[2] >= 7, `Space was ticked but came up ${r[2]} times in 16`); say(r[3] === 0, 'Words came up after being switched off'); f.remove();
+    out.append(`\nPages that scroll in the Ink look at normal size, and by how many pixels:\n` + Object.entries(long).map(([k, v]) => k + ': ' + v.join(', ')).join('\n') + '\n');
+  } catch (e) { say(false, 'The check itself stopped: ' + e.stack); }
+  if (kept == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept);
+  document.getElementById('sum').textContent = bad.length ? bad.length + ' of ' + n + ' checks failed' : 'All ' + n + ' checks passed';
+})();
+</script></html>
