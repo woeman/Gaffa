@@ -135,7 +135,7 @@ const Front = (() => {
 
   /* The daily comic. If a picture will not load, the comic goes and the page closes up. */
   const todays = () => has('comics') && st.day?.comic;
-  const comicKick = c => (trial ? 'Sample comic, ' : age(c.iso) === 0 ? 'Today\'s comic, ' : 'Comic from ') + date(c.iso);
+  const comicKick = c => [trial ? 'Sample comic' : age(c.iso) === 0 ? 'Today\'s comic' : 'The daily comic', h('span', {}, ' ' + date(c.iso))];
   const comicCard = c => h('div', { class: 'story' }, h('p', { class: 'kick' }, comicKick(c)), daily(c, BASE, () => { if (st.day?.comic?.iso === c.iso) st.day.comic = null; if (st.comic?.iso === c.iso) st.comic = null; redraw(); }));
   // The Comics page: the newest daily strip, with its date, and then the rest.
   function comics(rest) { const d = deck('comics'); return live(d, () => d.set([st.comic && (() => comicCard(st.comic)), ...rest])); }
