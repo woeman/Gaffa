@@ -111,8 +111,8 @@ const Front = (() => {
   // One story to a card.
   function card(s) {
     const to = 'story/' + st.day.stories.indexOf(s);
-    return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic), h('h2', {}, h('a', { href: '#' + to }, s.title)), h('p', { class: 'sum' }, s.summary), why(s),
-      h('div', { class: 'row' }, s.long.length ? link('Read the story', null, to, 'main') : out(s), aloud(s)), lensFold(s), by(s));
+    return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic, h('span', {}, s.from + ', ' + date(st.day.iso, { day: 'numeric', month: 'long' }))), h('h2', {}, h('a', { href: '#' + to }, s.title)), h('p', { class: 'sum' }, s.summary), s.long.length ? null : why(s), // it is in the full story
+      h('div', { class: 'row' }, s.long.length ? link('Read the story', null, to, 'main') : out(s), aloud(s)), lensFold(s));
   }
   const credit = () => h('p', { class: 'by fine' }, 'Summaries and lenses are written by AI from the linked reports.' + (wanted().some(s => s.art) ? ' Engravings are from The Cedent.' : ''));
 
@@ -141,10 +141,13 @@ const Front = (() => {
     return h('li', {}, h('h4', {}, name), i.why && h('p', {}, i.why), year && h('p', { class: 'by' }, `Past year: low ${f(i.low)}, average ${f(i.avg)}, high ${f(i.high)}.`));
   }
   const sources = () => [...new Map(st.nums.filter(i => i.from).map(i => [i.from, i.link]))].flatMap(([name, to], n) => [n ? ' · ' : '', to ? h('a', { href: to, target: '_blank', rel: 'noopener' }, name) : name]);
-  function numbers() {
+  // Two prices to a card, so each keeps its chart and its line on what it means.
+  const pairs = () => { const n = has('markets') && st.nums ? Math.ceil(st.nums.length / 2) : 1; return numbers() ? Array.from({ length: n }, (_, i) => () => numbers(i)) : []; };
+  function numbers(part = 0) {
     if (!has('markets')) return null;
     const wrap = (...x) => h('section', { class: 'nums', 'aria-label': 'Market numbers' }, h('h2', { class: 'over' }, 'The numbers'), x);
-    if (st.nums) return wrap(h('ul', {}, st.nums.map(numberRow)), h('details', {}, h('summary', { class: 'fold' }, h('h4', {}, 'What moved them')), h('ul', { class: 'moved' }, st.nums.map(numberMore)), st.nums.some(i => i.year?.length > 7) && h('p', { class: 'by' }, 'Each line is the past year and the dashes are its average. Up or down is since the price before.'), h('p', { class: 'by from' }, sources())));
+    const some = st.nums?.slice(part * 2, part * 2 + 2);
+    if (some) return wrap(h('ul', {}, some.map(numberRow)), h('details', {}, h('summary', { class: 'fold' }, h('h4', {}, 'What moved them')), h('ul', { class: 'moved' }, some.map(numberMore)), some.some(i => i.year?.length > 7) && h('p', { class: 'by' }, 'Each line is the past year and the dashes are its average. Up or down is since the price before.'), h('p', { class: 'by from' }, sources())));
     const c = NEWS.closes; if (!c || age(c.date) > 3 || st.state === 'loading') return null; // too old to be worth a place
     return wrap(h('ul', {}, c.items.map(([n, v, p]) => row(n, v, shift(p, '%', 1), p, null))), h('p', { class: 'by' }, 'Closing figures for ' + short(c.date) + ', looked up by hand. ', h('a', { href: c.src[1], target: '_blank', rel: 'noopener' }, c.src[0])));
   }
@@ -167,7 +170,7 @@ const Front = (() => {
         goRow('globe', 'Japan, Korea and insurance', 'Looked up by hand on ' + NEWS.checked, 'brief'), has('work') && goRow('pen', 'What\'s on your plate?', 'Lean those stories your way', 'plate'), credit());
       const list = st.day ? wanted().map(s => () => card(s)) : st.state === 'loading' ? [() => h('div', { class: 'hold', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))] : byHand();
       const first = list[0] || (() => h('p', {}, 'There is nothing here with the interests you have picked.')); list[0] = () => h('div', {}, fresh(), first());
-      d.set([...list, numbers() && numbers, st.day && more]);
+      d.set([...list, ...pairs(), st.day && more]);
     });
   }
   function story() {
