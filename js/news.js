@@ -46,7 +46,7 @@ const Front = (() => {
   function readDay(d) {
     if (!d || !isDay(d.dateISO)) return null;
     const many = list(d.stories).map(s => readStory(s)).filter(Boolean).slice(0, 6), stories = many.length ? many.sort((a, b) => b.lead - a.lead) : [readStory(d, true)].filter(Boolean);
-    const w = d.watch && words(d.watch.text) && isDay(d.watch.date) ? { text: words(d.watch.text), date: d.watch.date, from: words(d.watch.source, 80), link: https(d.watch.link) } : null;
+    const w = d.watch && words(d.watch.text) && isDay(d.watch.date) ? { text: words(d.watch.text).replace(/\b\d{4}-\d\d-\d\d\b/g, x => isDay(x) ? short(x) : x), date: d.watch.date, from: words(d.watch.source, 80), link: https(d.watch.link) } : null;
     return stories.length ? { iso: d.dateISO, stories, watch: w, comic: readComic(d, stories) } : null;
   }
   const num = v => typeof v === 'number' && isFinite(v) ? v : null;
@@ -114,7 +114,7 @@ const Front = (() => {
         x ? [x.sum && h('p', { class: 'sum' }, x.sum), x.views.map(([k, v]) => h('details', { class: 'view', open: k === (id === spot?.id && x.views.some(y => y[0] === spot.who) ? spot.who : x.views[0][0]) ? '' : null }, h('summary', { class: 'fold' }, h('h4', {}, WHO[k] || k)), h('p', {}, v))), x.misses && h('p', { class: 'misses' }, h('b', {}, 'What this lens misses. '), x.misses)] : [spot.who && h('h4', {}, WHO[spot.who] || spot.who), h('p', {}, spot.text), spot.fits && h('p', { class: 'by' }, spot.fits)]);
     };
     // If the lens's name has gone off the top, come back up to it, so the new words are read from the start.
-    const pick = more.length && h('label', { class: 'pick' }, h('span', {}, 'Look through another lens'), h('select', { onchange: e => { draw(e.target.value); const now = text.getBoundingClientRect().top; if (now < 90) scrollBy(0, now - 90); } }, h('option', { value: main }, LENS[main][0] + ' (main lens)'), more.map(x => h('option', { value: x.id }, LENS[x.id][0]))));
+    const pick = !!more.length && h('label', { class: 'pick' }, h('span', {}, 'Look through another lens'), h('select', { onchange: e => { draw(e.target.value); const now = text.getBoundingClientRect().top; if (now < 90) scrollBy(0, now - 90); } }, h('option', { value: main }, LENS[main][0] + ' (main lens)'), more.map(x => h('option', { value: x.id }, LENS[x.id][0]))));
     draw(main); return h('section', { class: 'lensbox', 'aria-label': 'Lenses' }, text, pick);
   }
   // On a News card it is folded away, so the card keeps to the screen.
