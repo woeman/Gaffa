@@ -1,0 +1,150 @@
+{
+ "dateISO": "2026-12-23",
+ "stories": [
+  {
+   "id": "markets",
+   "topic": "markets",
+   "title": "Cotality reports housing downturn erodes resale profits",
+   "summary": "Cotality reported on Wednesday 23 December 2026 that Australia's housing downturn increased the proportion of properties selling at a loss to 5.4 per cent in the September quarter.",
+   "why": "Cotality noted that short-term owners and home buyers face growing financial pressures.",
+   "art": {
+    "file": "data/daily/art/lead-housing-market.webp",
+    "alt": "A small house sits on a tall stack of coins in a suburban street while a crowd bids below.",
+    "width": 880,
+    "height": 495
+   },
+   "source": "ABC business",
+   "link": "https://www.abc.net.au/news/2026-12-23/resale-profits-erode-australia-housing-downturn-property-sales/107526716",
+   "lead": true,
+   "long": {
+    "paragraphs": [
+     {
+      "heading": "The Shifting Ledger",
+      "text": "Almost one in ten property owners who held their asset for two years or less managed to sell it at a loss during the September quarter. Cotality checked about 80,000 resales and found that properties selling below their purchase price crept up to 5.4 per cent, compared to 4.6 per cent in June and 3.8 per cent in March."
+     },
+     {
+      "heading": "Profits and Penalties",
+      "text": "The national median resale profit slid to $353,000 in September, dropping $24,600 from its March peak. Yet a robust 94.6 per cent of home owners still walked away above what they paid. Regional resales hit a profitable 97.4 per cent, while capital cities managed 92.8 per cent. Brisbane kept its crown as the most profitable capital at 99.4 per cent. Perth endured the largest dollar drop in profits, shedding $55,000 to sit at $420,000, though 98.9 per cent of its resales still delivered gains. Melbourne took the highest proportion of loss-making unit resales among the capitals at 23.2 per cent, closely followed by Canberra and Sydney. Units across the board proved nearly four times as likely as houses to sell at a loss."
+     },
+     {
+      "heading": "The Long View",
+      "text": "This erosion arrives as Australia experiences its fastest house price declines in at least 40 years. Grattan Institute analysts Andrew Barker and Matthew Bowes noted that cheaper housing does not automatically mean affordability, pointing out that real house prices grew by more than 150 per cent over two and a half decades. They wrote that lower prices offer limited help while interest rates keep climbing. Cotality head of research Gerard Burg explained that owners who bought during the tail end of the housing upswing simply ran out of time to stack up capital gains. Vendors entering the market in the first half of 2027 may need to display greater flexibility on price. Even if property values begin to stabilise later in the year, recovering those recent capital losses could take considerably longer."
+     }
+    ],
+    "sources": [
+     {
+      "name": "ABC business",
+      "link": "https://www.abc.net.au/news/2026-12-23/resale-profits-erode-australia-housing-downturn-property-sales/107526716"
+     }
+    ],
+    "words": 323
+   }
+  },
+  {
+   "id": "insurance",
+   "topic": "insurance",
+   "title": "Court backs $7.7 billion Steadfast buyout",
+   "summary": "The Supreme Court of New South Wales approved a $7.7 billion takeover of Steadfast Group on 22 December, splitting its broking and underwriting operations.",
+   "why": "Steadfast Group handles insurance networks that place around $26 billion in gross written premium annually across Australia.",
+   "art": {
+    "file": "data/daily/art/au-03-house-seesaw.webp",
+    "alt": "A weatherboard house sits high on one end of a seesaw, balanced by books and weights, while a person watches.",
+    "width": 900,
+    "height": 507
+   },
+   "source": "Insurance Business Australia",
+   "link": "https://www.insurancebusinessmag.com/au/news/breaking-news/court-approves-7-7-billion-steadfast-takeover-and-business-split-601851.aspx",
+   "lead": false
+  },
+  {
+   "id": "politics",
+   "topic": "Surfing",
+   "title": "Molly Picklum claims surfing crown",
+   "summary": "On Wednesday 23 December 2026, Molly Picklum claimed her second World Surf League title after defeating surfing legends Carissa Moore and Steph Gilmore at Pipeline.",
+   "why": "Molly Picklum inspired many sports fans across Australia by securing her second world surfing title.",
+   "art": {
+    "file": "data/daily/art/au-05-harbour-dawn.webp",
+    "alt": "Two ferries cross a harbour beneath a steel arch bridge at dawn.",
+    "width": 900,
+    "height": 507
+   },
+   "source": "ABC News Australia",
+   "link": "https://www.abc.net.au/news/2026-12-23/surfing-picklum-indisputable-after-latest-world-title/107531918",
+   "lead": false,
+   "long": {
+    "paragraphs": [
+     {
+      "heading": "The Pipeline test",
+      "text": "Molly Picklum declared her spot at surfing's pinnacle indisputable after securing her second World Surf League title at Pipeline. The twenty-four-year-old defeated Carissa Moore to become the fifth Australian woman to win multiple world championships, and the first woman to claim consecutive titles since Moore in 2021."
+     },
+     {
+      "heading": "Wildcards and past formats",
+      "text": "The victory involved defeating Moore and eight-time winner Steph Gilmore, who both returned to the field as wildcards. Gilmore had taken a two-year tour break, while Moore competed at the Paris Olympics while pregnant before giving birth in February 2025. Picklum noted that facing the sport legends in traditional formats made her second title free of question marks, following the axing of the previous finals-day format."
+     },
+     {
+      "heading": "From golf to glory",
+      "text": "Picklum's career nearly stalled when she missed the mid-season cut during her 2022 rookie season at age nineteen, leading to a brief detour into golf. Inspiration later arrived through a charity golf day with Mick Fanning, whose past yellow jersey moments stayed in her mind at Pipeline. With roughly ten years potentially left on tour, attention has turned to whether the Gosford local can pursue a three-peat and eventually chase Gilmore's record."
+     }
+    ],
+    "sources": [
+     {
+      "name": "ABC News Australia",
+      "link": "https://www.abc.net.au/news/2026-12-23/surfing-picklum-indisputable-after-latest-world-title/107531918"
+     }
+    ],
+    "words": 196
+   }
+  },
+  {
+   "id": "tech",
+   "topic": "cybercrime",
+   "title": "HMRC reprimanded after 2023 cyber-attack",
+   "summary": "On Friday, the Information Commissioner’s Office reprimanded HMRC after hackers stole data belonging to 8.5 million taxpayers in 2023.",
+   "why": "This matters because UK tax office data breaches could expose millions of citizens to risks such as targeted phishing attacks.",
+   "art": {
+    "file": "data/daily/art/lead-cyber-attack.webp",
+    "alt": "Clerks climb ladders around a towering filing cabinet as drawers fly open and papers scatter.",
+    "width": 900,
+    "height": 506
+   },
+   "source": "Guardian technology",
+   "link": "https://www.theguardian.com/politics/2026/dec/22/hmrc-taxpayers-hack-stole-data-tax-office",
+   "lead": false,
+   "long": {
+    "paragraphs": [
+     {
+      "heading": "The Hook",
+      "text": "The UK tax office failed to inform 8.5 million people that their data was stolen by hackers in 2023 after an unpatched vulnerability in a server was exploited."
+     },
+     {
+      "heading": "What Happened",
+      "text": "The hackers stayed active and undetected until at least October 2023. While millions lost basic details, one individual had additional information taken, including a postcode, sex, date of birth, national insurance number and phone number. The Information Commissioner's Office officially reprimanded HMRC on Friday for failing to ensure appropriate security."
+     },
+     {
+      "heading": "How It Got Here",
+      "text": "A patch for the vulnerability had been released in October 2017, nearly six years before the attack. When a third party pointed out the flaw in March 2023, HMRC deemed the risk acceptable because plans to stop using that datacentre were imminent. That move was delayed due to environmental complexity, and the National Cyber Security Centre eventually notified HMRC in January 2024 before patches were completed by December."
+     },
+     {
+      "heading": "Who Wins and Who Pays",
+      "text": "The regulator agreed that keeping the public in the dark was reasonable given the low sensitivity of the data, though it noted that potential economic harm is not impossible. HMRC acknowledged it was possible citizens could become targets for phishing attacks or have details sold on the dark web."
+     },
+     {
+      "heading": "What to Watch",
+      "text": "A separate report found that Britain faces more than 100 cyber attacks a week affecting personal information, with 2026 poised to be the worst hacking year on record. Other recent targets include retailers, investment platforms, airlines and parts of the Department for Work and Pensions."
+     },
+     {
+      "heading": "Final Word",
+      "text": "John-Paul Marks, HMRC's permanent secretary, stated: \"Protecting taxpayers' information is a top priority.\""
+     }
+    ],
+    "sources": [
+     {
+      "name": "Guardian technology",
+      "link": "https://www.theguardian.com/politics/2026/dec/22/hmrc-taxpayers-hack-stole-data-tax-office"
+     }
+    ],
+    "words": 271
+   }
+  }
+ ]
+}

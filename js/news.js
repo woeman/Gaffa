@@ -1,0 +1,121 @@
+// The morning's news. A job in the Lull repository writes these files each day and Gaffa only reads them, so there is no key here.
+// Two shapes are understood: one story in a file (the first version) and a "stories" list of up to four, with market numbers beside it.
+// Everything fetched is treated as plain text. Links must be https, and pictures must come from Lull's own drawings.
+'use strict';
+const Front = (() => {
+  const trial = new URLSearchParams(location.search).get('sample') === 'news'; // index.html?sample=news shows four stories kept in tools/
+  const BASE = trial ? 'tools/sample-news/' : 'https://woeman.github.io/lull/', DIR = BASE + 'data/daily/', SAVED = 'gaffa-news-v1';
+  const LABEL = { markets: 'Markets', politics: 'Politics', tech: 'Technology', insurance: 'Insurance' };
+  const st = { day: null, nums: null, state: 'loading', at: 0 }; // state: loading, live (the files were read) or offline
+  const views = new Set();
+
+  /* Reading the files */
+  const words = (x, max = 700) => typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  const https = x => { try { const u = new URL(x); return u.protocol === 'https:' ? u.href : null; } catch { return null; } };
+  const isDay = x => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x));
+  const list = x => Array.isArray(x) ? x : [];
+  const SAD = /\b(dies|died|dead|deaths?|deadly|dying|kill(s|ed|ing)?|fatal(ly|ity|ities)?|injur(y|ies|ed)|bod(y|ies) found|murder(s|ed)?|suicide|homeless|evacuat\w+|missing (person|people|man|woman|child))\b/i;
+  function readStory(s, first) {
+    if (!s || typeof s !== 'object') return null;
+    const title = words(s.title, 200), summary = words(s.summary); if (!title || !summary) return null;
+    const why = words(s.why) || words(s.reason), topic = words(s.topic, 60), take = words(s.takeaway, 1500), from = words(s.source, 80) || 'Source not given';
+    let long = list(s.long?.paragraphs).slice(0, 14).map(p => ({ heading: words(p?.heading, 90), text: words(p?.text, 3000) })).filter(p => p.text);
+    if (!long.length && take && take !== why && take !== summary) long = [{ heading: '', text: take }];
+    const src = list(s.long?.sources).map(x => [words(x?.name, 80), https(x?.link)]).filter(x => x[0] && x[1]).slice(0, 5), link = https(s.link);
+    const sad = SAD.test(title + ' ' + summary + ' ' + why), a = s.art, art = !sad && a && /^data\/daily\/art\/[\w-]+\.(webp|jpg|png)$/.test(a.file) ? { file: a.file, alt: words(a.alt, 300), w: +a.width || 900, h: +a.height || 507 } : null;
+    return { id: LABEL[s.id] ? s.id : '', topic: LABEL[topic.toLowerCase()] || (topic ? topic[0].toUpperCase() + topic.slice(1) : LABEL[s.id] || 'News'), title, summary, why, from, link, long, src: src.length ? src : link ? [[from, link]] : [], art, lead: s.lead === true || !!first };
+  }
+  function readDay(d) {
+    if (!d || !isDay(d.dateISO)) return null;
+    const many = list(d.stories).map(s => readStory(s)).filter(Boolean).slice(0, 6), stories = many.length ? many.sort((a, b) => b.lead - a.lead) : [readStory(d, true)].filter(Boolean);
+    const w = d.watch && words(d.watch.text) && isDay(d.watch.date) ? { text: words(d.watch.text), date: d.watch.date, from: words(d.watch.source, 80), link: https(d.watch.link) } : null;
+    return stories.length ? { iso: d.dateISO, stories, watch: w } : null;
+  }
+  function readNumbers(m) {
+    const a = list(m?.items).filter(i => i && typeof i.value === 'number' && isFinite(i.value) && isDay(i.asOf) && words(i.name)).slice(0, 8).map(i => ({ id: words(i.id, 20), name: words(i.name, 60), value: i.value, unit: words(i.unit, 60), asOf: i.asOf, change: isFinite(i.change) ? i.change : null, pct: typeof i.changePct === 'number' && isFinite(i.changePct) ? i.changePct : null, meaning: words(i.meaning), why: words(i.why), from: words(i.source, 120), link: https(i.link) }));
+    return a.length ? a : null;
+  }
+  async function get(file) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+    try { const r = await fetch(DIR + file, { cache: 'no-cache', signal: c.signal, credentials: 'omit' }); if (!r.ok) throw new Error(file + ' ' + r.status); return await r.json(); } finally { clearTimeout(t); }
+  }
+  // The newest day in the list that can be read. If the list is empty this gives null, and the saved copy stays.
+  async function newest() {
+    const days = list((await get('index.json'))?.days).map(d => d?.dateISO).filter(isDay).sort().reverse().slice(0, 3); let bad = null;
+    for (const d of days) try { const x = readDay(await get(d + '.json')); if (x) return x; } catch (e) { bad = e; }
+    if (bad) throw bad; return null;
+  }
+  let busy = null;
+  function load() {
+    return busy || (busy = (async () => {
+      const before = JSON.stringify([st.day, st.nums, st.state]);
+      const [d, m] = await Promise.all([newest().catch(() => new Promise(r => setTimeout(r, 2000)).then(newest)).then(x => ({ x }), () => null), get('markets.json').then(readNumbers).catch(() => null)]);
+      if (d?.x) st.day = d.x; if (m) st.nums = m; st.state = d ? 'live' : 'offline'; st.at = Date.now(); busy = null;
+      if (!trial && (d?.x || m)) try { localStorage.setItem(SAVED, JSON.stringify({ v: 1, day: st.day, nums: st.nums })); } catch {}
+      if (JSON.stringify([st.day, st.nums, st.state]) !== before) redraw();
+    })());
+  }
+  function redraw() { for (const v of [...views]) if (v.el.isConnected) v.draw(); else views.delete(v); }
+  function live(el, draw) { for (const v of [...views]) if (!v.el.isConnected) views.delete(v); views.add({ el, draw }); draw(); return el; }
+  if (!trial) try { const s = JSON.parse(localStorage.getItem(SAVED)); if (s?.v === 1 && isDay(s.day?.iso) && s.day.stories?.length) st.day = s.day; if (s?.v === 1 && Array.isArray(s.nums)) st.nums = s.nums; } catch {}
+  load(); document.addEventListener('visibilitychange', () => { if (!document.hidden && (st.state === 'offline' || Date.now() - st.at > 20 * 6e4)) load(); }); addEventListener('online', load);
+
+  /* Dates and the one line that says how fresh this is */
+  const date = (iso, o = { weekday: 'long', day: 'numeric', month: 'long' }) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-AU', o); };
+  const age = iso => { const [y, m, d] = iso.split('-').map(Number); return dayNum() - dayNum(new Date(y, m - 1, d)); };
+  const again = () => btn('Try again', 'again', () => { st.state = 'loading'; redraw(); load(); }, 'quiet');
+  function fresh() {
+    const say = (t, retry) => h('div', { class: 'fresh', role: 'status' }, h('p', {}, t), retry && again());
+    if (trial && st.day) return say('Sample stories, to show the page with four. They are from ' + date(st.day.iso) + '.');
+    if (!st.day) return st.state === 'loading' ? say('Fetching the news…') : say((st.state === 'offline' ? 'The news could not be reached just now.' : 'The morning\'s stories are not in yet.') + ' These were looked up by hand on ' + NEWS.checked + '.', true);
+    const old = age(st.day.iso), from = old > 0 ? 'These stories are from ' + date(st.day.iso) + '.' : old < 0 ? 'Stories for ' + date(st.day.iso) + '.' : 'Today\'s news.';
+    return st.state === 'offline' ? say(from + ' The news could not be reached just now, so this is the last copy saved.', true) : old > 0 && st.state === 'live' ? say('Today\'s news is not in yet. ' + from) : say(from);
+  }
+
+  /* Pieces of the page */
+  const wanted = () => { const all = st.day.stories, a = all.filter(s => s.id === 'insurance' ? has('insurance') : s.id === 'markets' ? has('markets') : true); return a.length ? a : all; };
+  const by = s => h('p', { class: 'by' }, s.from + ', ' + date(st.day.iso, { day: 'numeric', month: 'long' }));
+  const why = s => s.why && h('p', { class: 'why' }, h('b', {}, 'Why it matters. '), s.why);
+  const out = s => s.link && h('a', { class: 'btn', href: s.link, target: '_blank', rel: 'noopener' }, h('span', {}, 'Read it at ' + s.from));
+  const plate = s => s.art && h('img', { class: 'plate', src: BASE + s.art.file, alt: s.art.alt, width: s.art.w, height: s.art.h, onerror: e => e.target.remove() });
+  const aloud = s => Voice.button([s.title, s.summary, s.why && 'Why it matters. ' + s.why].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' '));
+  function card(s, i) {
+    const to = '#story/' + st.day.stories.indexOf(s), lead = i === 0, head = s.long.length ? h('a', { href: to }, s.title) : s.title;
+    return h('article', { class: lead ? 'story lead1' : 'story' }, h('p', { class: 'kick' }, s.topic), h(lead ? 'h2' : 'h3', {}, head), lead && plate(s), h('p', { class: 'sum' }, s.summary), why(s), by(s),
+      h('div', { class: 'row' }, s.long.length ? link('Read the story', lead ? null : 'next', to.slice(1), lead ? 'main' : '') : out(s), lead && aloud(s)));
+  }
+  // If nothing has ever been fetched, the hand-written items stand in.
+  function handCards() {
+    const a = newsFor().filter(i => i.topic !== 'football'), b = a.length ? a : NEWS.items.filter(i => i.topic !== 'football');
+    return b.slice(0, 4).map((i, n) => h('article', { class: n ? 'story' : 'story lead1' }, h('p', { class: 'kick' }, itemKick(i)), h(n ? 'h3' : 'h2', {}, i.title), !n && h('p', { class: 'sum' }, i.text), h('p', { class: 'by' }, i.src[0][0]))).concat(h('div', { class: 'row' }, link('Read them in full', 'news', 'news', 'main')));
+  }
+
+  /* Market numbers */
+  const HOW = { oil: ['Brent oil', v => 'US$' + v.toFixed(2)], us10y: ['US 10-year yield', v => v.toFixed(2) + '%'], btc: ['Bitcoin', v => 'US$' + Math.round(v).toLocaleString('en-AU')], audusd: ['Australian dollar', v => 'US ' + (v * 100).toFixed(2) + 'c'] };
+  const shift = (n, unit, dp) => { if (n == null) return ''; const t = Math.abs(n).toFixed(dp); return +t === 0 ? 'No change' : (n > 0 ? '▲ Up ' : '▼ Down ') + t + unit; };
+  const tile = (name, value, move, when) => h('div', {}, h('dt', {}, name), h('dd', {}, h('b', {}, value), h('span', {}, move), h('small', {}, when)));
+  const tileFor = i => { const f = HOW[i.id]; return tile(f ? f[0] : i.name, f ? f[1](i.value) : i.value.toLocaleString('en-AU') + ' ' + i.unit, i.pct != null ? shift(i.pct, '%', 1) : shift(i.change, i.id === 'us10y' ? ' points' : '', 2), date(i.asOf, { day: 'numeric', month: 'long' })); };
+  function numbers(full) {
+    if (!has('markets')) return null;
+    if (st.nums) return h('section', { class: 'nums', 'aria-label': 'Market numbers' }, h('h3', {}, 'The numbers'), h('dl', {}, st.nums.map(tileFor)),
+      full ? h('div', { class: 'means' }, st.nums.map(i => h('div', {}, i.meaning && h('p', {}, i.meaning), i.why && h('p', {}, i.why), i.from && h('p', { class: 'by' }, i.link ? h('a', { href: i.link, target: '_blank', rel: 'noopener' }, i.from) : i.from))))
+        : h('p', { class: 'by' }, st.nums.some(i => /coingecko/i.test(i.from)) && 'Bitcoin price powered by CoinGecko. ', h('a', { href: '#news' }, 'What they mean, and all the sources')));
+    const c = NEWS.closes; if (!c || age(c.date) > 3 || st.state === 'loading') return null; // too old to be worth a place
+    return h('section', { class: 'nums', 'aria-label': 'Market numbers' }, h('h3', {}, 'The numbers'), h('dl', {}, c.items.map(([n, v, p]) => tile(n, v, shift(p, '%', 1), date(c.date, { day: 'numeric', month: 'long' })))), h('p', { class: 'by' }, 'Closing figures, looked up by hand. ', h('a', { href: c.src[1], target: '_blank', rel: 'noopener' }, c.src[0])));
+  }
+
+  /* The views */
+  const home = () => { const el = h('section', { class: 'front', 'aria-label': 'The news' }); return live(el, () => into(el, fresh(), ...(st.day ? wanted().map(card) : st.state === 'loading' ? [h('div', { class: 'hold', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))] : handCards()), numbers(), st.state === 'loading' && !st.day ? null : h('div', { class: 'row' }, link('All the news', 'news', 'news', 'wide')))); };
+  const top = () => { const el = h('div', { class: 'front' }); return live(el, () => into(el, fresh(), ...(st.day ? wanted().map(card) : []), st.day?.watch && age(st.day.watch.date) <= 0 && h('article', { class: 'story' }, h('p', { class: 'kick' }, 'One to watch, ' + date(st.day.watch.date)), h('p', { class: 'sum' }, st.day.watch.text), st.day.watch.from && h('p', { class: 'by' }, st.day.watch.link ? h('a', { href: st.day.watch.link, target: '_blank', rel: 'noopener' }, st.day.watch.from) : st.day.watch.from)), numbers(true))); };
+  function story() {
+    const el = h('div', { class: 'read' }), n = +(location.hash.split('/')[1] || 0), wasFor = st.day?.iso;
+    return live(el, () => {
+      if (wasFor && st.day.iso !== wasFor && el.childNodes.length) return; // a newer day arrived, but do not change the page under someone reading it
+      const s = st.day?.stories[n]; if (!s) { into(el, h('h1', { style: { 'font-size': '2.25rem', margin: '22px 0 10px' } }, 'News'), h('p', {}, st.state === 'loading' ? 'Fetching the story…' : st.day ? 'That story is not here any more.' : 'The news could not be reached just now.'), h('div', { class: 'row' }, link('All the news', 'news', 'news', 'main'))); return; }
+      const all = wanted(), next = all[all.indexOf(s) + 1], whole = () => [s.title, s.summary, s.why, ...s.long.map(p => p.text)].join('. ').replace(/([.!?])\. /g, '$1 ');
+      into(el, h('p', { class: 'kick', style: { margin: '22px 0 0' } }, s.topic), h('h1', {}, s.title), by(s), plate(s), h('p', { class: 'lead' }, s.summary), why(s), h('div', { class: 'row' }, Voice.button(whole)), s.long.map(p => [p.heading && h('h2', {}, p.heading), h('p', { class: 'para' }, p.text)]), s.src.length ? srcs(s.src) : null,
+        h('div', { class: 'row', style: { 'margin-top': '26px' } }, next && next.long.length ? link('Next: ' + next.title, 'next', 'story/' + st.day.stories.indexOf(next), 'wide main') : link('All the news', 'news', 'news', 'wide main'), link('Back to home', 'back', 'home', 'wide')));
+    });
+  }
+  return { home, top, story, forget() { try { localStorage.removeItem(SAVED); } catch {} } };
+})();
