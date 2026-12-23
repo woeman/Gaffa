@@ -19,8 +19,8 @@ const Guitar = (() => {
   return { ready, note, hush() { live.splice(0).forEach(s => { try { s.stop(); } catch {} }); }, t: () => ctx.currentTime };
 })();
 function guitarPage() {
-  const root = h('div'); let r = RIFFS[mod(weekNum(), RIFFS.length)], slow = false, playing = 0;
-  function stop() { playing++; Guitar.hush(); }
+  const root = h('div'); let r = RIFFS[mod(weekNum(), RIFFS.length)], slow = false, playing = 0, after = 0;
+  function stop() { playing++; clearTimeout(after); Guitar.hush(); Radio.free('guitar'); }
   function show() {
     stop(); const X = r.swing ? 112 : 58, w = r.beats * X + 90, y = s => 30 + (5 - s) * 34, swing = b => r.swing && b % 1 ? Math.floor(b) + .66 : b;
     const g = r.n.map(([b, s, f], i) => `<g data-i="${i}" tabindex="0" role="button" aria-label="String ${SNAMES[s]}, fret ${f}" style="cursor:pointer"><circle cx="${70 + swing(b) * X}" cy="${y(s)}" r="16" fill="var(--solid)" stroke="var(--ink)" stroke-width="2.5"/><text x="${70 + swing(b) * X}" y="${y(s) + 7}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)" font-family="var(--label)">${f}</text></g>`).join('');
@@ -28,14 +28,14 @@ function guitarPage() {
     const bars = Array.from({ length: Math.floor(r.beats / 4) + 1 }, (_, i) => `<path d="M${46 + i * 4 * X} 30v170" stroke="var(--ink)" stroke-width="2" opacity=".45"/>`).join('');
     const tab = h('div', { class: 'tab', html: `<svg viewBox="0 0 ${w} 228" style="width:${w / 228 * 15}rem">${bars}${lines}${g}</svg>` }), marks = [...tab.querySelectorAll('[data-i]')];
     const light = (i, on) => { const c = marks[i].firstChild, t = marks[i].lastChild; c.setAttribute('fill', on ? 'var(--accent)' : 'var(--solid)'); t.setAttribute('fill', on ? 'var(--on)' : 'var(--ink)'); };
-    marks.forEach((m, i) => { const hit = async () => { await Guitar.ready(); Guitar.note(OPEN[r.n[i][1]] + r.n[i][2], Guitar.t() + .02, 1.6); light(i, true); setTimeout(() => light(i, false), 420); }; m.onclick = hit; m.onkeydown = e => { if (e.key === 'Enter') hit(); }; });
+    marks.forEach((m, i) => { const hit = async () => { if (!playB.dataset.on) { Radio.hold('guitar'); clearTimeout(after); after = setTimeout(() => Radio.free('guitar'), 4000); } await Guitar.ready(); Guitar.note(OPEN[r.n[i][1]] + r.n[i][2], Guitar.t() + .02, 1.6); light(i, true); setTimeout(() => light(i, false), 420); }; m.onclick = hit; m.onkeydown = e => { if (e.key === 'Enter') hit(); }; });
     const playB = btn('Play it', null, async () => {
       if (playB.dataset.on) { stop(); idle(); return; }
-      stop(); const id = playing; playB.dataset.on = 1; playB.lastChild.textContent = 'Loading…'; await Guitar.ready(); if (id !== playing) return; playB.lastChild.textContent = 'Stop';
+      stop(); Radio.hold('guitar'); const id = playing; playB.dataset.on = 1; playB.lastChild.textContent = 'Loading…'; await Guitar.ready(); if (id !== playing) return; playB.lastChild.textContent = 'Stop';
       const spb = 60 / (r.bpm * (slow ? .55 : 1)), t0 = Guitar.t() + .15, times = r.n.map(([b]) => t0 + (swing(b) - r.n[0][0]) * spb);
       r.n.forEach(([b, s, f], i) => { const nxt = r.n.find(q => q[0] > b); Guitar.note(OPEN[s] + f, times[i], Math.min(3, ((nxt ? swing(nxt[0]) : r.beats) - swing(b)) * spb)); });
       const end = times.at(-1) + 1.6, scale = () => tab.firstChild.getBoundingClientRect().width / w;
-      (function tick() { if (id !== playing || !tab.isConnected) { marks.forEach((_, i) => light(i, false)); if (!tab.isConnected) Guitar.hush(); return; } const t = Guitar.t(); let cur = 0; times.forEach((a, i) => { const nx = times.find(z => z > a + .001) ?? a + .8; const on = t >= a && t < Math.min(nx, a + .8); light(i, on); if (t >= a) cur = i; }); tab.scrollLeft = (70 + swing(r.n[cur][0]) * X) * scale() - tab.clientWidth / 2; if (t < end) requestAnimationFrame(tick); else { marks.forEach((_, i) => light(i, false)); idle(); } })();
+      (function tick() { if (id !== playing || !tab.isConnected) { marks.forEach((_, i) => light(i, false)); if (!tab.isConnected) Guitar.hush(); return; } const t = Guitar.t(); let cur = 0; times.forEach((a, i) => { const nx = times.find(z => z > a + .001) ?? a + .8; const on = t >= a && t < Math.min(nx, a + .8); light(i, on); if (t >= a) cur = i; }); tab.scrollLeft = (70 + swing(r.n[cur][0]) * X) * scale() - tab.clientWidth / 2; if (t < end) requestAnimationFrame(tick); else { marks.forEach((_, i) => light(i, false)); idle(); Radio.free('guitar'); } })();
     }, 'main'); const idle = () => { delete playB.dataset.on; playB.lastChild.textContent = 'Play it'; };
     into(root, h('h2', {}, r.name), h('p', { class: 'soft' }, r.by + (r === RIFFS[mod(weekNum(), RIFFS.length)] ? '. This week\'s riff.' : '')), tab, h('div', { class: 'grid2' }, playB, btn('Slower', null, e => { slow = !slow; e.currentTarget.setAttribute('aria-pressed', String(slow)); stop(); idle(); }, '', { 'aria-pressed': String(slow) })),
       h('p', { class: 'eg' }, r.tip), h('p', { class: 'note' }, 'Each line is a string, with the thinnest at the top. The number is the fret to press, and 0 means leave it open. Tap a number to hear that note. Slide the picture sideways to see the rest.'),

@@ -89,6 +89,7 @@ const ICON = {
   news: svg('<path d="M3 5h14v14.5H5a2 2 0 0 1-2-2zM17 9h4v8.5a2 2 0 0 1-4 0M6 8.5h8M6 12h3.5M6 15.5h3.5M11.5 12H14v3.5h-2.5z"/>', 1.2), strip: svg('<path d="M2.5 5h8.5v14H2.5zM13 5h8.5v14H13zM5 8.5h3.5M15.5 15.5H19"/><circle cx="6.8" cy="14" r="2.2"/><circle cx="17.2" cy="10" r="2.2"/>', 1.2),
   bolt: svg('<path d="M13.5 2.5 5 13.5h6L9.5 21.5 19 10h-6.5z"/>', 1.3), cog: svg('<path d="M2 5h4m5 0h11M2 12h12m5 0h3M2 19h7m5 0h8"/><circle cx="8.5" cy="5" r="2.2"/><circle cx="16.5" cy="12" r="2.2"/><circle cx="11.5" cy="19" r="2.2"/>', 1.5),
   brolly: svg('<path d="M2.5 12.5a9.5 9.5 0 0 1 19 0c-1.6-1.7-3.6-1.7-4.8 0-1.3-1.9-3.4-1.9-4.7 0-1.3-1.9-3.4-1.9-4.7 0-1.2-1.7-3.2-1.7-4.8 0zM12 3V1.8M12 12.5v6.8a2.2 2.2 0 0 1-4.4 0"/>', 1.3), plan: svg('<path d="M3 4h18v16H3zM3 11h7M10 4v3.5M10 11v9M10 14.5h4M17.5 14.5H21M14.5 4v6"/>', 1.3), book: svg('<path d="M12 6c-2.5-1.8-5.5-2-9-1.5v14c3.5-.5 6.5-.3 9 1.5 2.5-1.8 5.5-2 9-1.5v-14C17.5 4 14.5 4.2 12 6zM12 6v14"/>', 1.3),
+  radio: svg('<path d="M3 8.5h18V20H3zM6.5 8.5 17 3.5"/><circle cx="8.3" cy="14.3" r="3"/><path d="M14 12h4.2M14 15h4.2"/>', 1.6), play: svg('<path d="M7 4.5v15L19.5 12z"/>', 1.8), skip: svg('<path d="M5 5v14l10-7zM18.5 5v14"/>', 1.8),
   you: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c.5-5 3.5-7.5 8-7.5s7.5 2.5 8 7.5"/>', 1.4), about: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.3"/>', 1.5), pen: svg('<path d="m4 20 1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5"/>', 1.4), cards: svg('<path d="M7 3h13v14H7zM4 6.5V21h13"/><path d="M10 7.5h7M10 11h5"/>', 1.3)
 };
 const ic = n => h('span', { html: ICON[n], style: { display: 'contents' } });
@@ -100,7 +101,7 @@ function go(hash) { if (location.hash.slice(1) === hash) route(); else location.
 const Voice = (() => {
   let tts = null, live = null, run = 0;
   try { window.claude?.use?.('tts').then(t => tts = t).catch(() => {}); } catch {}
-  const reset = () => { if (live) { into(live, ic('say'), h('span', {}, 'Read aloud')); live = null; } };
+  const reset = () => { if (live) { into(live, ic('say'), h('span', {}, 'Read aloud')); live = null; } Radio.free('voice'); };
   function stop() { run++; try { tts?.stop(); } catch {} try { speechSynthesis.cancel(); } catch {} reset(); }
   function phone(text, id) {
     if (!('speechSynthesis' in window)) { reset(); toast('This phone has no reading voice to use here.'); return; }
@@ -109,7 +110,7 @@ const Voice = (() => {
   function button(text) {
     const b = btn('Read aloud', 'say', () => {
       const mine = live === b; stop(); if (mine) return;
-      const id = run, words = typeof text === 'function' ? text() : text;
+      Radio.hold('voice'); const id = run, words = typeof text === 'function' ? text() : text;
       live = b; into(b, ic('stop'), h('span', {}, 'Stop'));
       if (tts) tts.speak(words.slice(0, 1900), { language: 'en', rate: .95 }).then(() => { if (id === run) reset(); }, () => { if (id === run) phone(words, id); });
       else phone(words, id);
