@@ -56,7 +56,7 @@ const Radio = (() => {
     if (dock) {
       dock.hidden = !on(); const idle = !wanted && !held.size;
       into(dock, h('div', {}, idle ? h('button', { type: 'button', onclick: start }, ic('play'), 'Play') : h('button', { type: 'button', onclick: stop }, ic('stop'), 'Off'),
-        h('button', { type: 'button', class: 'now', 'aria-label': TUNES[at()][1] + '. Choose another tune', onclick: list }, h('b', {}, TUNES[at()][1]), h('span', {}, waiting ? 'Starts with your next tap' : held.size ? 'Waiting its turn' : idle ? 'Paused' : 'Choose a tune')),
+        h('button', { type: 'button', class: 'now', 'aria-label': TUNES[at()][1] + '. Choose another tune', onclick: list }, h('b', {}, TUNES[at()][1]), h('span', {}, waiting ? 'Tap to start' : held.size ? 'Waiting its turn' : idle ? 'Paused' : 'Choose a tune')),
         h('button', { type: 'button', onclick: () => { held.clear(); tune(at() + 1); } }, 'Next', ic('skip'))));
     }
     subs.forEach(f => f());
