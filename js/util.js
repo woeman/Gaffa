@@ -29,7 +29,7 @@ const INTERESTS = {
   insurance: ['Insurance', 'Famous losses, odd policies and a risk to look over'],
   engineering: ['Engineering', 'A fact or a puzzle of the trade each day'],
   words: ['Words', 'Word of the day and idiom of the day'],
-  facts: ['Fun facts', 'One a day, or as many as you like'],
+  facts: ['Fun facts', 'A new one each day'],
   waffle: ['Corporate waffle', 'Office speak, unkindly translated'],
   puzzles: ['Puzzles', 'Five Letters, Sudoku and Kakuro'],
   quizzes: ['Quizzes', 'Five questions, capitals and The Deep'],
@@ -38,10 +38,10 @@ const INTERESTS = {
   comics: ['Comics', 'The Gaffer, plus any that are added'],
   photos: ['Pictures', 'Turn a photo into a postcard or a comic'],
   guitar: ['Guitar', 'One small riff a week'],
-  football: ['Football', 'Your teams, near the foot of the page']
+  football: ['Football', 'Your teams and their results']
 };
 const KEY = 'gaffa-v1';
-const DEFAULTS = { done: false, name: '', teams: ['LIV', 'NEW', 'HUL', 'WRE'], picks: Object.keys(INTERESTS), known: null, own: [], ownTeams: [], look: null, size: 'normal', font: 'look', spoil: false, note: '', comment: '', plate: {}, days: [], week: {}, more: {}, games: {}, strip: 'yes' };
+const DEFAULTS = { done: false, name: '', teams: ['LIV', 'NEW', 'HUL', 'WRE'], picks: Object.keys(INTERESTS), known: null, likes: [], orbSeen: [], orbDay: {}, own: [], ownTeams: [], look: null, size: 'normal', font: 'look', spoil: false, note: '', comment: '', plate: {}, days: [], week: {}, more: {}, games: {}, strip: 'yes' };
 let S = structuredClone(DEFAULTS);
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 // An interest added after someone set up their page starts switched on, once. After that their choice stands.
@@ -76,6 +76,7 @@ const weekPts = () => S.week.w === weekNum() ? S.week.pts : 0;
 
 const svg = (d, w = 1.5, box = 24) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  more: svg('<rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/>', 1.6), house: svg('<path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/>', 1.8),
   menu: svg('<path d="M3 6h18M3 12h18M3 18h18"/>', 2.2), next: svg('<path d="M3 12h17m-7-7 7 7-7 7"/>', 2), back: svg('<path d="M21 12H4m7-7-7 7 7 7"/>', 2),
   say: svg('<path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/>', 1.8), stop: svg('<rect x="6" y="6" width="12" height="12"/>', 2),
   again: svg('<path d="M20 11a8 8 0 1 0-1.6 5.8M20.5 5v6h-6"/>', 1.9), plus: svg('<path d="M12 5v14M5 12h14"/>', 2.2), spark: svg('<circle cx="12" cy="12" r="8.5"/><path d="M4 9.5c5 3 11 3 16 0M4.5 16c5-2.5 10-2.5 15 0M12 3.5c-4 5-4 12 0 17M12 3.5c4 5 4 12 0 17"/>', 1.4),

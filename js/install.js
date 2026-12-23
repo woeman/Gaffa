@@ -35,7 +35,7 @@ const Install = (() => {
     try { const r = await fetch('./', { cache: 'no-cache' }), v = r.ok && (await r.text()).match(name)?.[0]; if (v && v !== mine) { newer = v; change(); } } catch {}
   }
   function change() {
-    const at = location.hash.slice(1); if (!newer || (at && at !== 'home') || $('#sheet')?.open || Radio.playing() || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+    const at = location.hash.slice(1); if (!newer || (at && at !== 'home') || $('#sheet')?.open || Surprise.open() || Radio.playing() || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
     try { if (sessionStorage.getItem('gaffa-newer') === newer) return; sessionStorage.setItem('gaffa-newer', newer); } catch { return; } // once for each version, never a loop
     location.reload();
   }

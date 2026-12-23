@@ -1,6 +1,5 @@
 // The insurance page and its smaller pages. The words and their sources are in js/data-insurance.js.
 'use strict';
-const calmOnly = x => !x.serious;
 const insTurn = (key, list) => list[turn(key, list.length)];
 
 /* Cards */
@@ -64,7 +63,7 @@ function riskBody() {
         h('details', { class: 'gap' }, h('summary', { class: 'btn wide' }, 'The other ' + (rest.length === 2 ? 'two' : 'three')), rest.map(o => h('p', { style: { 'margin-top': '12px' } }, h('b', {}, o[1] + '. '), o[2]))),
         loss && h('details', { class: 'gap' }, h('summary', { class: 'btn wide' }, 'One that really happened'), h('div', { style: { 'padding-top': '14px' } }, h('h3', {}, loss.title), h('p', { class: 'kick', style: { 'margin-top': '6px' } }, loss.place + ', ' + loss.y), lossBody(loss))),
         h('p', { class: 'note' }, 'There is no score for agreeing. Looking one over counts towards your run.'),
-        h('div', { class: 'row' }, btn('Another risk', 'again', () => { riskStep++; draw(); scrollTo(0, 0); }, 'main'), link('Insurance', 'brolly', 'insurance'))));
+        h('div', { class: 'row' }, btn('Another risk', 'again', () => { riskStep++; draw(); scrollTo(0, 0); }, 'main'))));
       out.scrollIntoView({ block: 'start', behavior: 'smooth' });
     };
     for (const [k, name] of r.opts) list.append(h('button', { type: 'button', 'data-k': k, onclick: () => answer(k) }, h('span', { class: 'let' }, k), name));
@@ -83,23 +82,14 @@ function lossesPage() {
   const draw = () => { Voice.stop(); into(chips, ...tags.map(k => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(k === f), onclick: () => { f = k; draw(); } }, k))); into(list, ...INSURE.losses.filter(l => f === 'All' || l.tags.includes(f)).sort((a, b) => when(b) - when(a)).map(l => foldRow(l.title, l.place + ', ' + l.y, () => lossBody(l), lossWords(l)))); };
   draw(); return page('Famous losses', 'Newest first. Tap one to open it.', chips, list, h('p', { class: 'note' }, 'Every one was checked at its source on ' + INSURE.checked + '.'));
 }
-const slipsPage = () => page('Would you write it?', 'Real slips, or near enough. Make your call before you look.', INSURE.offers.map(o => h('div', { class: 'block' }, slipCard(o))));
-const ledgerPage = () => page('The old ledger', 'How the trade got its habits.', INSURE.ledger.map(([t, x, s]) => h('div', { class: 'block' }, h('h3', { style: { 'margin-bottom': '8px' } }, t), h('p', {}, x), srcs(s), h('div', { class: 'row' }, Voice.button(`${t}. ${x}`)))));
+const slipsPage = () => page('Would you write it?', 'Real slips, or near enough. Make your call before you look.', deck('slips', INSURE.offers.map(o => () => slipCard(o))));
+const ledgerPage = () => page('The old ledger', 'How the trade got its habits.', deck('ledger', INSURE.ledger.map(([t, x, s]) => () => h('div', {}, h('p', { class: 'say' }, t), h('p', {}, x), srcs(s), h('div', { class: 'row' }, Voice.button(`${t}. ${x}`))))));
 
-/* The page, and its place on the home page */
-function riskTeaser() { const r = riskAt(0); return h('section', { class: 'block' }, h('h2', {}, 'Today\'s risk'), h('p', { class: 'say' }, r.name), h('p', { class: 'kick' }, r.where), riskPlan(r), h('div', { class: 'row' }, btn(wonToday('risk') ? 'Look again' : 'Look it over', 'plan', () => { riskStep = 0; go('risk'); }, 'main wide'))); }
+/* The page */
+const openRisk = () => { riskStep = 0; go('risk'); };
+function riskTeaser(all) { const r = riskAt(0); return h('div', {}, h('p', { class: 'kick' }, 'Today\'s risk'), h('p', { class: 'say' }, r.name), h('p', { class: 'kick' }, r.where), riskPlan(r), h('div', { class: 'row' }, btn(wonToday('risk') ? 'Look again' : 'Look it over', 'plan', openRisk, 'main'), btn('All of it', 'more', all))); }
 function insurancePage() {
-  const cartoon = has('comics') && STRIPS.find(s => s.on === 'insurance');
-  return page('Insurance', 'Old losses, odd slips and somewhere to be difficult.', riskTeaser(), h('div', { class: 'block' }, dailyCard('loss')), h('div', { class: 'block' }, slipCard(null, true)), h('div', { class: 'block' }, dailyCard('ledger')),
-    block('More of it', h('div', {}, goRow('news', 'Famous losses', INSURE.losses.length + ' of them, and what each one changed', 'losses'), goRow('pen', 'Would you write it?', INSURE.offers.length + ' odd slips to accept or decline', 'slips'), goRow('book', 'The old ledger', 'Coffee, pirates and stolen watches', 'ledger'), goRow('brolly', 'Insurance five', 'Five questions from the trade', 'insurance-five'), goRow('letters', 'Trade word', 'Five letters, all from insurance', 'trade-word'))),
-    cartoon && h('div', { class: 'block' }, strip(cartoon)),
-    h('p', { class: 'note' }, 'The sites in Today\'s risk are made up. Everything else is real, and carries its source. Checked on ' + INSURE.checked + '.'));
+  const cartoon = has('comics') && STRIPS.find(s => s.on === 'insurance'), shelves = () => h('div', {}, h('p', { class: 'kick' }, 'All of it'), tiles([['plan', 'Today\'s risk', wonToday('risk') ? 'Seen it' : 'Look it over', openRisk], ['news', 'Famous losses', INSURE.losses.length + ' of them', 'losses'], ['pen', 'Would you write it?', INSURE.offers.length + ' odd slips', 'slips'], ['book', 'The old ledger', 'Pirates and coffee', 'ledger'], ['brolly', 'Insurance five', 'A short quiz', 'insurance-five'], ['letters', 'Trade word', 'Five letters', 'trade-word']]), h('p', { class: 'note' }, 'The sites in Today\'s risk are made up. Everything else is real and carries its source. Checked on ' + INSURE.checked + '.'));
+  const d = deck('insurance', [() => riskTeaser(() => d.jump(4)), () => dailyCard('loss'), () => slipCard(null, true), () => dailyCard('ledger'), shelves, cartoon && (() => strip(cartoon))]);
+  return page('Insurance', null, d);
 }
-// Home: the risk and one card, which takes turns between a loss, a slip and the ledger.
-function insuranceBlock() {
-  const r = riskAt(0), k = dayNum() % 3;
-  return h('section', { class: 'block' }, h('h2', {}, 'Insurance'), k === 0 ? dailyCard('loss') : k === 1 ? slipCard(null, true) : dailyCard('ledger'),
-    h('div', { style: { 'margin-top': '14px' } }, goRow('plan', 'Today\'s risk', wonToday('risk') ? 'Seen it. Look again if you like.' : r.name, () => { riskStep = 0; go('risk'); }), goRow('brolly', 'The insurance page', 'Losses, odd slips and the old ledger', 'insurance')));
-}
-// For the orb. Nothing marked serious.
-const insSurprises = () => [() => dailyCard('ledger'), () => { const a = INSURE.offers.filter(calmOnly); return slipCard(a[Math.floor(Math.random() * a.length)]); }];
