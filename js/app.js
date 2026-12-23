@@ -186,7 +186,7 @@ function homePage() {
 }
 /* More: everything without a place on the bar */
 function morePage() {
-  return page('More', null, S.done ? null : firstBlock(), tiles([has('comics') && ['strip', 'Comics', null, 'comics'], has('photos') && ['cam', 'Postcards', null, 'pictures'], ['radio', 'Radio', null, Radio.list], has('guitar') && ['guitar', 'Riff of the week', null, 'guitar'], has('football') && ['ball', 'Football', null, 'football'], has('engineering') && ['bolt', 'Engineering', null, 'engineering'], has('work') && ['pen', 'What\'s on your plate?', null, 'plate'], ['you', 'What you like', null, 'for-you'], ['cog', 'Settings', null, 'look'], !Install.running && ['phone', 'Get the app', null, 'install'], ['about', 'About', null, 'about'], ['cards', 'The desk', null, 'desk']]));
+  return page('More', null, tiles([has('comics') && ['strip', 'Comics', null, 'comics'], has('photos') && ['cam', 'Postcards', null, 'pictures'], ['radio', 'Radio', null, Radio.list], has('guitar') && ['guitar', 'Riff of the week', null, 'guitar'], has('football') && ['ball', 'Football', null, 'football'], has('engineering') && ['bolt', 'Engineering', null, 'engineering'], has('work') && ['pen', 'What\'s on your plate?', null, 'plate'], ['you', 'What you like', null, 'for-you'], ['cog', 'Settings', null, 'look'], !Install.running && ['phone', 'Get the app', null, 'install'], ['about', 'About', null, 'about'], ['cards', 'The desk', null, 'desk']]), S.done ? null : h('div', { style: { 'margin-top': '22px' } }, firstBlock()));
 }
 
 /* First visit: the page is ready, and this says so once */

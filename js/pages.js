@@ -1,6 +1,6 @@
 // The bar along the bottom, the orb at the top, and moving sideways: from card to card on a page, then from page to page.
 'use strict';
-const TABS = [['home', 'Orb', 'spark'], ['news', 'News', 'news'], ['insurance', 'Insurance', 'brolly'], ['puzzles', 'Play', 'letters'], ['more', 'More', 'more']];
+const TABS = [['home', 'Orb', 'spark'], ['news', 'News', 'news'], ['insurance', 'Insurance', 'brolly'], ['puzzles', 'Play', 'sudoku'], ['more', 'More', 'more']];
 const tabs = () => TABS.filter(t => t[0] !== 'insurance' || has('insurance'));
 // Where each page belongs, so the bar still shows where you are. Anything not listed is under More.
 const UNDER = { story: 'news', brief: 'news', losses: 'insurance', slips: 'insurance', ledger: 'insurance', risk: 'insurance', 'insurance-five': 'insurance', 'trade-word': 'insurance', five: 'puzzles', sudoku: 'puzzles', kakuro: 'puzzles', quiz: 'puzzles', capitals: 'puzzles', deep: 'puzzles', cards: 'puzzles' };
@@ -16,6 +16,8 @@ function drawTabs() {
 /* One orb for the whole app. It is large on the first page and sits beside the title on the others. */
 const Orb = (() => {
   const stage = h('div', { class: 'stage' }), text = h('div', { class: 'otext' }), el = h('header', { class: 'orbtop' }, stage, text); let orb = null;
+  // On the first page the orb is as large as the room left for it.
+  new ResizeObserver(() => stage.style.setProperty('--room', Math.floor(Math.min(stage.clientWidth, stage.clientHeight * 1.12)) + 'px')).observe(stage);
   function seat() { if (orb?.look === lookNow().id) return; orb?.stop(); orb = mountOrb(Surprise.show); into(stage, orb.el); }
   return { el, seat, say: (...x) => into(text, ...x), spin: () => orb.spin(), focus: () => $('.grip', stage)?.focus({ preventScroll: true }) };
 })();

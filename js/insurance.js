@@ -87,7 +87,7 @@ const ledgerPage = () => page('The old ledger', 'How the trade got its habits.',
 
 /* The page */
 const openRisk = () => { riskStep = 0; go('risk'); };
-function riskTeaser(all) { const r = riskAt(0); return h('div', {}, h('p', { class: 'kick' }, 'Today\'s risk'), h('p', { class: 'say' }, r.name), h('p', { class: 'kick' }, r.where), riskPlan(r), h('div', { class: 'row' }, btn(wonToday('risk') ? 'Look again' : 'Look it over', 'plan', openRisk, 'main'), btn('All of it', 'more', all))); }
+function riskTeaser(all) { const r = riskAt(0); return h('div', {}, h('p', { class: 'kick' }, 'Today\'s risk'), h('p', { class: 'say' }, r.name), h('p', { class: 'kick' }, r.where), riskPlan(r), h('div', { class: 'row' }, btn(wonToday('risk') ? 'Look again' : 'Look it over', null, openRisk, 'main'), btn('All of it', null, all))); }
 function insurancePage() {
   const cartoon = has('comics') && STRIPS.find(s => s.on === 'insurance'), shelves = () => h('div', {}, h('p', { class: 'kick' }, 'All of it'), tiles([['plan', 'Today\'s risk', wonToday('risk') ? 'Seen it' : 'Look it over', openRisk], ['news', 'Famous losses', INSURE.losses.length + ' of them', 'losses'], ['pen', 'Would you write it?', INSURE.offers.length + ' odd slips', 'slips'], ['book', 'The old ledger', 'Pirates and coffee', 'ledger'], ['brolly', 'Insurance five', 'A short quiz', 'insurance-five'], ['letters', 'Trade word', 'Five letters', 'trade-word']]), h('p', { class: 'note' }, 'The sites in Today\'s risk are made up. Everything else is real and carries its source. Checked on ' + INSURE.checked + '.'));
   const d = deck('insurance', [() => riskTeaser(() => d.jump(4)), () => dailyCard('loss'), () => slipCard(null, true), () => dailyCard('ledger'), shelves, cartoon && (() => strip(cartoon))]);
