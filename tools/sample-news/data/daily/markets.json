@@ -1,0 +1,93 @@
+{
+ "updated": "2026-12-23T04:22:36.439Z",
+ "items": [
+  {
+   "id": "oil",
+   "name": "Brent crude",
+   "value": 83.33,
+   "unit": "US dollars a barrel",
+   "asOf": "2026-12-15",
+   "previous": {
+    "value": 84.28,
+    "date": "2026-12-14"
+   },
+   "change": -0.95,
+   "changePct": -1.13,
+   "yearAverage": 94.69,
+   "yearLow": 59.93,
+   "yearHigh": 138.21,
+   "level": "below",
+   "meaning": "Brent crude is below its average over the past year, which tends to ease fuel costs here.",
+   "source": "US Energy Information Administration, via FRED",
+   "link": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
+   "big": false,
+   "why": ""
+  },
+  {
+   "id": "us10y",
+   "name": "US 10-year Treasury yield",
+   "value": 5.02,
+   "unit": "per cent",
+   "asOf": "2026-12-22",
+   "previous": {
+    "value": 5.02,
+    "date": "2026-12-21"
+   },
+   "change": 0,
+   "changePct": null,
+   "yearAverage": 4.58,
+   "yearLow": 3.97,
+   "yearHigh": 5.31,
+   "level": "above",
+   "meaning": "The US 10-year yield is above its average over the past year, which tends to keep world borrowing costs firmer.",
+   "source": "US Department of the Treasury",
+   "link": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",
+   "big": false,
+   "why": ""
+  },
+  {
+   "id": "btc",
+   "name": "Bitcoin",
+   "value": 47009,
+   "unit": "US dollars",
+   "asOf": "2026-12-23",
+   "previous": {
+    "value": 44995,
+    "date": "2026-12-22"
+   },
+   "change": 2014,
+   "changePct": 4.48,
+   "yearAverage": 72211,
+   "yearLow": 43042,
+   "yearHigh": 96899,
+   "level": "below",
+   "meaning": "Bitcoin is below its average over the past year, so this volatile price is weaker than its recent year.",
+   "source": "Powered by CoinGecko",
+   "link": "https://www.coingecko.com/en/coins/bitcoin",
+   "big": false,
+   "why": ""
+  },
+  {
+   "id": "audusd",
+   "name": "Australian dollar",
+   "value": 0.6475,
+   "unit": "US dollars for one Australian dollar",
+   "asOf": "2026-12-18",
+   "previous": {
+    "value": 0.6434,
+    "date": "2026-12-17"
+   },
+   "change": 0.0041,
+   "changePct": 0.64,
+   "yearAverage": 0.6975,
+   "yearLow": 0.6386,
+   "yearHigh": 0.7263,
+   "level": "below",
+   "meaning": "The Australian dollar is below its average over the past year, which tends to make imports and overseas trips dearer.",
+   "source": "Board of Governors of the Federal Reserve System, via FRED",
+   "link": "https://fred.stlouisfed.org/series/DEXUSAL",
+   "big": false,
+   "why": ""
+  }
+ ]
+}

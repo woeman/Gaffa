@@ -108,6 +108,8 @@ window.DAILY = {
 // News and work items. Every one was looked up on 23 December 2026 and has its source and date.
 window.NEWS = {
   checked: '23 December 2026',
+  // Shown as the market strip only when no fresh numbers can be read, and only for three days.
+  closes: { date: '2026-12-22', items: [['Kospi, Seoul', '5,173.41', -2.21], ['Nikkei 225, Tokyo', '61,013.60', -0.69], ['ASX 200, Sydney', '8,890.60', 0.17]], src: ['MLQ.ai, 22 December', 'https://mlq.ai/news/kospi-closes-down-22-as-chip-stocks-slide-toyota-hits-9-month-high/'] },
   topics: { quake: 'Earthquake', fire: 'Fire', storage: 'Storage and handling', markets: 'Markets', football: 'Football' },
   items: [
     { id: 'hokkaido', region: 'Japan', topic: 'quake', serious: true, when: '18 December', title: 'Strong quake off eastern Hokkaido, with a week of extra caution',

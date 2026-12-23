@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Gaffa</title>
-<meta name="claude:search" content="Gaffa is a phone-sized morning page prototype with large text. It holds football fixtures and results, words and facts of the day, famous insurance losses and odd policies, office-speak jokes, Sudoku, Kakuro, a five-letter word game, quizzes, a short news brief, comics, a photo-to-postcard maker and a guitar riff. A big orb spins for a surprise, and four looks take turns: ink, glass, Swiss and archive. A personal daily dashboard or start page.">
+<meta name="claude:search" content="Gaffa is a phone-sized morning page prototype with large text. It opens on the morning's news, with a lead story, short summaries, why each one matters and a few market numbers. It also holds famous insurance losses and odd policies, words and facts of the day, office-speak jokes, Sudoku, Kakuro, a five-letter word game, quizzes, football fixtures, comics, a photo-to-postcard maker and a guitar riff. A big orb spins for a surprise, and four looks take turns: ink, glass, Swiss and archive. A personal daily dashboard or start page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8ecd4">
 <script>
 // Set the saved look before the first paint.
 try { const s = JSON.parse(localStorage.getItem('gaffa-v1') || '{}'), d = document.documentElement, n = new Date(), k = Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); d.dataset.look = s.look || ['ink', 'glass', 'swiss', 'archive'][k % 4]; d.dataset.size = s.size || 'normal'; d.dataset.font = s.font || 'look'; } catch {}
 </script>
-<link rel="stylesheet" href="css/gaffa.css">
+<link rel="stylesheet" href="css/gaffa.css?v=2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Limelight&family=Nunito+Sans:wght@300;400;500;600;700&family=Patrick+Hand&family=Source+Serif+4:wght@400;600;700&display=swap">
 </head>
@@ -19,20 +19,21 @@ try { const s = JSON.parse(localStorage.getItem('gaffa-v1') || '{}'), d = docume
 <main class="wrap"><p style="padding:40px 0">Opening Gaffa…</p></main>
 <div class="wash" aria-hidden="true"></div>
 <noscript><p style="padding:24px">Gaffa needs JavaScript to run.</p></noscript>
-<script src="js/data-football.js"></script>
-<script src="js/data-daily.js"></script>
-<script src="js/data-insurance.js"></script>
-<script src="js/data-lull.js"></script>
-<script src="js/data-kakuro.js"></script>
-<script src="js/orb-engine.js"></script>
-<script src="js/util.js"></script>
-<script src="js/radio.js"></script>
-<script src="js/orb.js"></script>
-<script src="js/puzzles.js"></script>
-<script src="js/comics.js"></script>
-<script src="js/pictures.js"></script>
-<script src="js/guitar.js"></script>
-<script src="js/insurance.js"></script>
-<script src="js/app.js"></script>
+<script src="js/data-football.js?v=2"></script>
+<script src="js/data-daily.js?v=2"></script>
+<script src="js/data-insurance.js?v=2"></script>
+<script src="js/data-lull.js?v=2"></script>
+<script src="js/data-kakuro.js?v=2"></script>
+<script src="js/orb-engine.js?v=2"></script>
+<script src="js/util.js?v=2"></script>
+<script src="js/radio.js?v=2"></script>
+<script src="js/news.js?v=2"></script>
+<script src="js/orb.js?v=2"></script>
+<script src="js/puzzles.js?v=2"></script>
+<script src="js/comics.js?v=2"></script>
+<script src="js/pictures.js?v=2"></script>
+<script src="js/guitar.js?v=2"></script>
+<script src="js/insurance.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

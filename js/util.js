@@ -34,17 +34,18 @@ const INTERESTS = {
   puzzles: ['Puzzles', 'Five Letters, Sudoku and Kakuro'],
   quizzes: ['Quizzes', 'Five questions, capitals and The Deep'],
   work: ['Japan and Korea', 'Disaster and industry news from both'],
-  markets: ['Markets', 'How Tokyo, Seoul and Sydney closed'],
+  markets: ['Markets', 'Market news and a few numbers'],
   comics: ['Comics', 'The Gaffer, plus any that are added'],
   photos: ['Pictures', 'Turn a photo into a postcard or a comic'],
-  guitar: ['Guitar', 'One small riff a week']
+  guitar: ['Guitar', 'One small riff a week'],
+  football: ['Football', 'Your teams, near the foot of the page']
 };
 const KEY = 'gaffa-v1';
 const DEFAULTS = { done: false, name: '', teams: ['LIV', 'NEW', 'HUL', 'WRE'], picks: Object.keys(INTERESTS), known: null, own: [], ownTeams: [], look: null, size: 'normal', font: 'look', spoil: false, note: '', comment: '', plate: {}, days: [], week: {}, more: {}, games: {}, strip: 'yes' };
 let S = structuredClone(DEFAULTS);
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 // An interest added after someone set up their page starts switched on, once. After that their choice stands.
-for (const k of Object.keys(INTERESTS)) if (!(S.known || Object.keys(INTERESTS).filter(x => x !== 'insurance')).includes(k) && !S.picks.includes(k)) S.picks.unshift(k);
+for (const k of Object.keys(INTERESTS)) if (!(S.known || Object.keys(INTERESTS).filter(x => x !== 'insurance' && x !== 'football')).includes(k) && !S.picks.includes(k)) S.picks[k === 'football' ? 'push' : 'unshift'](k);
 S.known = Object.keys(INTERESTS);
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 const has = k => S.picks.includes(k);
