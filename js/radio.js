@@ -70,7 +70,7 @@ const Radio = (() => {
     subs.add(show); sheet('The radio', el); show();
   }
   return {
-    toggle, list, start, on,
+    toggle, list, start, on, playing: () => !!a && !a.paused,
     hold(who) { held.add(who); hush(250); draw(); },
     free(who) { if (held.delete(who) && !held.size && on()) sound(); },
     mount(button, bar) { knob = button; dock = bar; if (on()) wait(); else draw(); },

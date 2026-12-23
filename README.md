@@ -14,6 +14,12 @@ A phone-sized morning page that opens on the news. Below that: insurance, words 
 - `index.html?sample=news` shows four sample stories from `tools/sample-news/`.
 - The Japan, Korea and insurance items in `js/data-daily.js` and `js/data-insurance.js` were looked up by hand on 23 December 2026, like the football, and do not update.
 
+## Installing it as an app
+
+- `manifest.webmanifest`, `icons/` and `sw.js` let phones and computers install the page. `js/install.js` is the "Get the app" page.
+- `sw.js` always asks the network first and only falls back to its saved copy, so a new version shows at the next opening. It never keeps the news. An app left open checks for a new version when someone comes back to it, by comparing the `?v=` numbers in `index.html`, so raise them with every change.
+- `icons/icon.svg` is the icon; the PNGs are made from it. `icons/ideas/` holds the three candidates until one is chosen.
+
 ## The rest
 
 - `js/data-insurance.js` holds the insurance page: famous losses, odd policies, history, a quiz, trade words and made-up sites to look over. Every real item keeps its source beside it. `serious: true` means people were hurt or killed, so it is told without jokes and stays out of the orb. Nothing from the news goes in the orb either.
