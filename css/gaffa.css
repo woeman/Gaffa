@@ -326,3 +326,5 @@ html[data-dock]{--dock:66px}html[data-dock] body{padding-bottom:var(--dock)}
 .dock button{min-height:56px;min-width:60px;border:0;background:none;display:flex;align-items:center;gap:7px;padding:2px 8px;font:600 min(1rem,21px)/1 var(--label)}.dock svg{width:24px;height:24px;flex:none}
 .dock .now{display:block;text-align:left;border-inline:1px solid var(--line);padding-inline:12px}.dock .now b,.dock .now span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dock .now b{font-size:min(1rem,21px);line-height:1.3}.dock .now span{font-size:min(.8rem,17px);font-weight:400;line-height:1.3;color:var(--ink2)}
 .tunes{margin-top:12px}.tunes [aria-current]{background:var(--soft)}
+.bar button{white-space:nowrap;font-size:min(.92rem,18px)}.bar>div{gap:2px}.bar button>span:not(.mini):not([style*=contents]){font-size:min(1.5rem,29px)}.bar button>span:first-child:not(.mini){font-size:min(.95rem,18px)!important}.bar button>span:nth-child(2){font-size:min(1.5rem,29px)!important}
+.gaffer{align-items:stretch}.gaffer .peek{background:#8cb862;display:grid;place-items:end center;overflow:hidden}.gaffer>span:last-child{padding:8px 10px 10px 0}
