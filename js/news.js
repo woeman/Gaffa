@@ -79,12 +79,12 @@ const Front = (() => {
   const by = s => h('p', { class: 'by' }, s.from + ', ' + date(st.day.iso, { day: 'numeric', month: 'long' }));
   const why = s => s.why && h('p', { class: 'why' }, s.why);
   const out = s => s.link && h('a', { class: 'btn', href: s.link, target: '_blank', rel: 'noopener' }, h('span', {}, 'Read it at ' + s.from));
-  const plate = (s, small) => s.art && h('img', { class: 'plate', src: BASE + s.art.file, alt: small ? '' : s.art.alt, width: s.art.w, height: s.art.h, loading: small ? 'lazy' : null, decoding: 'async', onerror: e => { e.target.closest('.next1')?.classList.add('bare'); e.target.remove(); } });
+  const plate = (s, small) => s.art && h('img', { class: 'plate', src: BASE + s.art.file, alt: small ? '' : s.art.alt, width: s.art.w, height: s.art.h, loading: small ? 'lazy' : null, decoding: 'async', onerror: e => e.target.remove() });
   const aloud = s => Voice.button([s.title, s.summary, s.why && 'Why it matters. ' + s.why].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' '));
   // The lead has its picture, summary and why. The others are a row each, and the whole row opens the story.
   function card(s, i) {
     const to = '#story/' + st.day.stories.indexOf(s);
-    if (i) return h('article', { class: 'story next1' + (s.art ? '' : ' bare') }, h('div', {}, h('p', { class: 'kick' }, s.topic), h('h3', {}, h('a', { href: to }, s.title)), h('p', { class: 'sum' }, s.why || s.summary), h('span', { class: 'on', 'aria-hidden': 'true' }, 'Read on')), plate(s, true));
+    if (i) return h('article', { class: 'story next1' }, plate(s, true), h('p', { class: 'kick' }, s.topic), h('h3', {}, h('a', { href: to }, s.title)), h('p', { class: 'sum' }, s.why || s.summary), h('span', { class: 'on', 'aria-hidden': 'true' }, 'Read on'));
     return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic), h('h2', {}, h('a', { href: to }, s.title)), h('p', { class: 'sum' }, s.summary), why(s), by(s),
       h('div', { class: 'row' }, s.long.length ? link('Read the story', null, to.slice(1), 'main') : out(s), aloud(s)));
   }
@@ -116,11 +116,11 @@ const Front = (() => {
     return row(name, f(i.value), i.pct != null ? shift(i.pct, '%', 1) : shift(i.change, i.id === 'us10y' ? ' points' : '', 2), n, yearLine(i), i.meaning && h('p', {}, i.meaning), full && i.why && h('p', {}, i.why),
       full && i.avg != null && i.low != null && i.high != null && h('p', { class: 'by' }, `Past year: low ${f(i.low)}, average ${f(i.avg)}, high ${f(i.high)}.`), age(i.asOf) > 1 && h('p', { class: 'by' }, 'As of ' + short(i.asOf) + '.'));
   }
-  const sources = () => [...new Map(st.nums.filter(i => i.from).map(i => [i.from, i.link]))].map(([name, to]) => h('li', {}, to ? h('a', { href: to, target: '_blank', rel: 'noopener' }, name) : name));
+  const sources = () => [...new Map(st.nums.filter(i => i.from).map(i => [i.from, i.link]))].flatMap(([name, to], n) => [n ? ' · ' : '', to ? h('a', { href: to, target: '_blank', rel: 'noopener' }, name) : name]);
   function numbers(full) {
     if (!has('markets')) return null;
     const wrap = (...x) => h('section', { class: 'nums', 'aria-label': 'Market numbers' }, h('h3', { class: 'over' }, 'The numbers'), x);
-    if (st.nums) return wrap(h('ul', {}, st.nums.map(i => numberRow(i, full))), st.nums.some(i => i.year?.length > 7) && h('p', { class: 'by' }, 'Each line is the past year. The dashes are its average.'), h('ul', { class: 'by from' }, sources()));
+    if (st.nums) return wrap(h('ul', {}, st.nums.map(i => numberRow(i, full))), st.nums.some(i => i.year?.length > 7) && h('p', { class: 'by' }, 'Each line is the past year and the dashes are its average. Up or down is since the price before.'), h('p', { class: 'by from' }, sources()));
     const c = NEWS.closes; if (!c || age(c.date) > 3 || st.state === 'loading') return null; // too old to be worth a place
     return wrap(h('ul', {}, c.items.map(([n, v, p]) => row(n, v, shift(p, '%', 1), p, null))), h('p', { class: 'by' }, 'Closing figures for ' + short(c.date) + ', looked up by hand. ', h('a', { href: c.src[1], target: '_blank', rel: 'noopener' }, c.src[0])));
   }
