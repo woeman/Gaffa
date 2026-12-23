@@ -18,7 +18,7 @@ A phone-sized morning page that opens on the news. Below that: insurance, words 
 
 - `manifest.webmanifest`, `icons/` and `sw.js` let phones and computers install the page. `js/install.js` is the "Get the app" page.
 - `sw.js` always asks the network first and only falls back to its saved copy, so a new version shows at the next opening. It never keeps the news. An app left open checks for a new version when someone comes back to it, by comparing the `?v=` numbers in `index.html`, so raise them with every change.
-- `icons/icon.svg` is the icon; the PNGs are made from it. `icons/ideas/` holds the three candidates until one is chosen.
+- `icons/icon.svg` is the icon, and `icons/icon-small.svg` is the same drawing with fewer, thicker lines for browser tabs. The 512, 192 and 180 pixel PNGs come from the first and the 48 from the second.
 
 ## The rest
 
