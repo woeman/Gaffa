@@ -2,14 +2,14 @@
 <!-- Gaffa at phone size, for checking on a bigger screen. Saves nothing itself.
      tools/phone.html#puzzles opens that page. ?page=home,risk or ?look=ink,glass,swiss,archive sets phones side by side.
      ?size=largest tries the text sizes, ?w=360&h=640 a smaller phone, ?y=800 a page scrolled down.
-     ?press=Next*3 presses that button three times first. -->
+     ?press=Next*3 presses that button three times first, and ?press=Pass;Next*3 the pair. -->
 <html lang="en-AU"><meta charset="utf-8"><title>Gaffa at phone size</title>
 <style>body{margin:0;background:#777;display:flex;gap:10px;align-items:start;flex-wrap:wrap}iframe{border:0;background:#fff;flex:none}</style>
 <body><script>
 const q = new URLSearchParams(location.search), many = k => (q.get(k) || '').split(',');
 for (const page of many('page')) for (const look of many('look')) for (const size of many('size')) for (const press of many('press')) {
   const f = document.createElement('iframe'); f.width = q.get('w') || 390; f.height = q.get('h') || 844; f.title = 'Gaffa'; f.allow = 'autoplay'; f.src = '../index.html' + (page ? '#' + page : location.hash);
-  f.onload = () => { const d = f.contentDocument.documentElement; if (look) d.dataset.look = look; if (size) d.dataset.size = size; const [t, n] = press.split('*'); for (let i = 0; t && i < (n ?? 1); i++) [...f.contentDocument.querySelectorAll('button')].find(b => b.textContent.trim() === t)?.click(); setTimeout(() => f.contentWindow.scrollTo(0, +q.get('y') || 0), 300); };
+  f.onload = () => { const d = f.contentDocument.documentElement; if (look) d.dataset.look = look; if (size) d.dataset.size = size; const [t, n] = press.split('*'); for (let i = 0; t && i < (n ?? 1); i++) for (const x of t.split(';')) [...f.contentDocument.querySelectorAll('button')].find(b => b.textContent.trim().startsWith(x))?.click(); setTimeout(() => f.contentWindow.scrollTo(0, +q.get('y') || 0), 300); };
   document.body.append(f);
 }
 </script></body>
