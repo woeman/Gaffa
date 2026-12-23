@@ -8,7 +8,7 @@ const doneNote = pts => h('p', { class: 'note' }, 'That is worth ' + pts + ' poi
 function quizPage(kind) {
   const deck = kind === 'capitals'
     ? DAILY.capitals.concat(LULL.capitals.filter(c => !['Indonesia', 'South Africa'].includes(c[0]))).map(([c, a, w]) => ['What is the capital of ' + c + '?', a, w, a + ' is the capital. ' + w[0] + ', ' + w[1] + ' and ' + w[2] + ' are not.'])
-    : DAILY.trivia;
+    : kind === 'insurance' ? INSURE.quiz : DAILY.trivia;
   const root = h('div'); let round = 0;
   function start() {
     const r = rng(dayNum() * 7 + 3), order = shuffled(deck, rng(kind === 'capitals' ? 11 : 5)), base = mod(dayNum() * 5 + round * 5, order.length);
@@ -16,12 +16,12 @@ function quizPage(kind) {
     const bar = () => h('div', { class: 'prog', role: 'img', 'aria-label': 'Question ' + Math.min(at + 1, 5) + ' of 5' }, qs.map((_, i) => h('i', { class: marks[i] === true ? 'r' : marks[i] === false ? 'w' : i === at ? 'n' : '' })));
     function ask() {
       if (at === 5) return finish();
-      const [q, right, wrong, why] = qs[at], opts = shuffled([right, ...wrong], r);
+      const [q, right, wrong, why, from] = qs[at], opts = shuffled([right, ...wrong], r);
       const after = h('div', { 'aria-live': 'polite' }), list = h('div', { class: 'ans' });
       for (const o of opts) list.append(h('button', { type: 'button', onclick: e => {
         const ok = o === right; marks[at] = ok; for (const b of list.children) { b.disabled = true; if (b.textContent === right) b.classList.add('yes'); } if (!ok) e.target.classList.add('no');
         root.firstChild.replaceWith(bar());
-        after.append(h('p', { class: 'eg pop' }, h('b', {}, ok ? 'Right. ' : 'It was ' + right + '. '), why), h('div', { class: 'row' }, btn(at === 4 ? 'See how you did' : 'Next question', 'next', () => { at++; ask(); }, 'main wide')));
+        after.append(h('p', { class: 'eg pop' }, h('b', {}, ok ? 'Right. ' : 'It was ' + right + '. '), why), from && srcs([from]), h('div', { class: 'row' }, btn(at === 4 ? 'See how you did' : 'Next question', 'next', () => { at++; ask(); }, 'main wide')));
         after.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       } }, o));
       into(root, bar(), h('p', { class: 'q' }, q), list, after);
@@ -38,17 +38,18 @@ function quizPage(kind) {
 }
 
 /* Five Letters */
-function fiveLetters() {
+// trade: words from the insurance trade, each with a line to finish on.
+function fiveLetters(trade) {
   const root = h('div'); let extra = 0;
   function start() {
-    const word = DAILY.words[mod(dayNum() * 131 + extra * 57, DAILY.words.length)];
-    const key = 'five:' + word, g = S.games.five?.key === key ? S.games.five : (S.games.five = { key, rows: [], cur: '' });
+    const bank = trade ? INSURE.words.map(w => w[0]) : DAILY.words, word = bank[mod(dayNum() * (trade ? 5 : 131) + extra * (trade ? 1 : 57), bank.length)], slot = trade ? 'trade' : 'five';
+    const key = slot + ':' + word, g = S.games[slot]?.key === key ? S.games[slot] : (S.games[slot] = { key, rows: [], cur: '' });
     const mark = w => { const out = Array(5).fill('c'), left = [...word]; [...w].forEach((c, i) => { if (word[i] === c) { out[i] = 'a'; left[left.indexOf(c)] = 0; } }); [...w].forEach((c, i) => { if (out[i] === 'c' && left.includes(c)) { out[i] = 'b'; left[left.indexOf(c)] = 0; } }); return out; };
     const over = () => g.rows.includes(word) || g.rows.length === 6;
     function press(k) {
       if (over()) return;
       if (k === 'del') g.cur = g.cur.slice(0, -1);
-      else if (k === 'ok') { if (g.cur.length < 5) { toast('It needs five letters.'); return; } g.rows.push(g.cur); g.cur = ''; if (g.rows.includes(word)) done('five', 50); }
+      else if (k === 'ok') { if (g.cur.length < 5) { toast('It needs five letters.'); return; } g.rows.push(g.cur); g.cur = ''; if (g.rows.includes(word)) done(slot, 50); }
       else if (g.cur.length < 5) g.cur += k;
       save(); draw();
     }
@@ -60,7 +61,7 @@ function fiveLetters() {
       const keys = h('div', { class: 'keys' }, ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'].map(row => h('div', {}, [...row].map(c => c === '>' ? h('button', { type: 'button', class: 'k2', onclick: () => press('ok') }, 'Enter') : c === '<' ? h('button', { type: 'button', class: 'k2', onclick: () => press('del') }, 'Delete') : h('button', { type: 'button', class: best[c] || '', onclick: () => press(c) }, c)))));
       const won = g.rows.includes(word);
       into(root, h('p', {}, 'Guess the word in six goes. ', h('b', {}, 'Green'), ' is the right letter in the right place. ', h('b', {}, 'Yellow'), ' is in the word but somewhere else.'), grid,
-        over() ? h('div', { class: 'pop' }, h('p', { class: 'say' }, won ? 'Got it in ' + g.rows.length + '.' : 'It was ' + word.toUpperCase() + '.'), h('p', {}, won ? '' : 'No harm done. There is always another.'), doneNote(50), h('div', { class: 'row' }, btn('Another word', 'again', () => { extra = Math.floor(Math.random() * 400) + 1; start(); }, 'main'), link('All puzzles', null, 'puzzles')))
+        over() ? h('div', { class: 'pop' }, h('p', { class: 'say' }, won ? 'Got it in ' + g.rows.length + '.' : 'It was ' + word.toUpperCase() + '.'), h('p', { class: trade ? 'eg' : '' }, trade ? [h('b', {}, word[0].toUpperCase() + word.slice(1) + '. '), INSURE.words.find(w => w[0] === word)[1]] : won ? '' : 'No harm done. There is always another.'), doneNote(50), h('div', { class: 'row' }, btn('Another word', 'again', () => { extra = Math.floor(Math.random() * 400) + 1; start(); }, 'main'), link('All puzzles', null, 'puzzles')))
           : [keys, h('div', { class: 'row' }, btn('Give me a letter', null, () => { const known = [...word].map((c, i) => g.rows.some(w => w[i] === c)); const i = known.indexOf(false); toast(i < 0 ? 'You have all of them already.' : 'Letter ' + (i + 1) + ' is ' + word[i].toUpperCase() + '.'); }))]);
     }
     root._key = e => { if (e.ctrlKey || e.metaKey) return; if (/^[a-z]$/i.test(e.key)) press(e.key.toLowerCase()); else if (e.key === 'Backspace') press('del'); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') press('ok'); };
