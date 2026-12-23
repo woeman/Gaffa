@@ -41,7 +41,7 @@ const INTERESTS = {
   football: ['Football', 'Your teams and their results']
 };
 const KEY = 'gaffa-v1';
-const DEFAULTS = { done: false, name: '', teams: ['LIV', 'NEW', 'HUL', 'WRE'], picks: Object.keys(INTERESTS), known: null, likes: [], orbSeen: [], orbDay: {}, own: [], ownTeams: [], look: null, size: 'normal', font: 'look', spoil: false, note: '', comment: '', plate: {}, days: [], week: {}, more: {}, games: {}, strip: 'yes' };
+const DEFAULTS = { done: false, name: '', teams: ['LIV', 'NEW', 'HUL', 'WRE'], picks: Object.keys(INTERESTS), known: null, likes: [], orbSeen: [], orbDay: {}, own: [], ownTeams: [], look: null, size: 'normal', font: 'look', spoil: false, note: '', comment: '', plate: {}, days: [], week: {}, more: {}, games: {}, };
 let S = structuredClone(DEFAULTS);
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 // An interest added after someone set up their page starts switched on, once. After that their choice stands.

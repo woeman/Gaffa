@@ -51,7 +51,7 @@ function sideways(d) {
   slide = d; go(t[i + d]);
 }
 function swipes(el) {
-  let s = null; const NOT = '.grip,input,textarea,canvas,.tab,.sud,.kak,.fl,.keys,.plan';
+  let s = null; const NOT = '.grip,input,textarea,select,canvas,.tab,.sud,.kak,.fl,.keys,.plan';
   el.addEventListener('touchstart', e => { const t = e.touches[0]; s = e.touches.length === 1 && !e.target.closest(NOT) && t.clientX > 22 && t.clientX < innerWidth - 22 && (visualViewport?.scale ?? 1) < 1.02 ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null; }, { passive: true });
   el.addEventListener('touchend', e => { if (!s) return; const t = e.changedTouches[0], x = t.clientX - s.x, y = t.clientY - s.y, ms = e.timeStamp - s.at; s = null; if (ms < 800 && Math.abs(x) > 55 && Math.abs(x) > 2 * Math.abs(y) && !String(getSelection?.() || '')) sideways(x < 0 ? 1 : -1); }, { passive: true });
   el.addEventListener('touchcancel', () => { s = null; }, { passive: true });

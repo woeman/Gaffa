@@ -18,11 +18,13 @@ A phone-sized morning app. It opens on a big orb with the day's headline under i
 
 - `js/news.js` reads the stories that [Lull](https://github.com/woeman/lull) publishes each morning at `https://woeman.github.io/lull/data/daily/`: `index.json`, the newest `YYYY-MM-DD.json`, and `markets.json` if it is there. Gaffa has no API key and must never have one.
 - Two shapes work. One story in the file's top level (the first version), or a `stories` list of up to four with a `long` read each. `docs/daily-news.md` in the Lull repository describes the fields.
-- The first page shows the lead's headline. The News page has a card for each story, then the prices, two to a card. A story about a death or an injury never gets a picture. Each price in `markets.json` is drawn with its past year (`year`, one value a week) and a dashed average (`yearAverage`); without those it is just the figure.
-- Lenses come from `frameworks` and `spotlight`, inside each story or at the top of a one-story file. Each story has them behind "Look through a lens", and a story without any shows nothing.
-- Everything fetched is shown as plain text. Links must be https. Pictures come only from Lull's `data/daily/art/`, and a story about a death or an injury runs without one.
+- The first page shows the lead's headline. The News page has a card for each story, then the day's comic if there is one, then the prices, two to a card. A story about a death or an injury never gets a picture, and one about an evacuation only gets a drawing made for it. Each price in `markets.json` is drawn with its past year (`year`, one value a week) and a dashed average (`yearAverage`); without those it is just the figure.
+- Lenses come from `frameworks` and `spotlight`, inside each story or at the top of a one-story file. A story's own page shows its main lens (`spotlight.lens`) open, with a menu for the others. On a News card they are folded behind "Look through a lens". A story without any shows nothing.
+- `comic` in the day file is the daily comic: a title and three `panels`, each with a `file` (1080 by 930, the top quarter empty), `alt`, `who` and `says`. It shows after the stories on the News page and first on the Comics page, which keeps the last one, with its date, on days without. A comic with a piece missing, one about a sad story, or one whose pictures will not load is left out.
+- Pictures whose names start with a date were drawn by AI for that day. The rest are old engravings from The Cedent. The page credits each kind.
+- Everything fetched is shown as plain text. Links must be https. Pictures come only from Lull's `data/daily/art/`.
 - The page always says which day the stories are from. If they cannot be reached it shows the last copy saved on the phone, and failing that the hand-written items.
-- `index.html?sample=news` shows four sample stories from `tools/sample-news/`.
+- `index.html?sample=news` shows four sample stories, one with all eight lenses, and a comic from `tools/sample-news/`.
 - The Japan, Korea and insurance items in `js/data-daily.js` and `js/data-insurance.js` were looked up by hand on 23 December 2026, like the football, and do not update.
 
 ## Installing it as an app

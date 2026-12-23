@@ -48,15 +48,8 @@ const P = {
 };
 function panel(i, id, sky, floor, inner, c) { return `<g transform="translate(0 ${i * 318})"><clipPath id="${id}c${i}"><path d="M2 2h356v304H2z"/></clipPath><g clip-path="url(#${id}c${i})"><path d="M0 0h360v310H0z" fill="${sky}"/><path d="M0 0h360v130H0z" fill="url(#${id}d)"/>${floor}${inner}</g><path d="M2 2h356v304H2z" fill="none" stroke="${INK}" stroke-width="4"/></g>`; }
 const pitch = `<path d="M0 206h360v110H0z" fill="#86ad62"/><path d="M0 206h360" ${L}/><path d="M-10 262q190-40 380 6" stroke="#f3f6e6" stroke-width="5" fill="none"/>`;
-const goalposts = `<path d="M40 208v-104h112v104" fill="none" stroke="${INK}" stroke-width="10"/><path d="M40 208v-104h112v104" fill="none" stroke="#fffdf6" stroke-width="5"/><path d="M58 104v104M76 104v104M94 104v104M112 104v104M130 104v104M40 124h112M40 144h112M40 164h112M40 184h112" stroke="${INK}" stroke-width=".8" opacity=".5"/>`;
 const room = (wall, rug) => `<path d="M0 236h360v80H0z" fill="${rug}"/><path d="M0 236h360" ${L}/>`;
-const tv = `<path d="M228 150h108v70H228z" fill="#2a2f35" ${L}/><path d="M238 159h88v52h-88z" fill="#8fbf7a"/><path d="M282 159v52M270 185a12 12 0 1 0 24 0 12 12 0 1 0-24 0" stroke="#f3f6e6" stroke-width="2.5" fill="none"/><path d="M250 220l-8 34M314 220l8 34" ${L}/>`;
-const chair = `<path d="M34 262v-92q0-22 24-22h84q24 0 24 22v92z" fill="#8c4a3c" ${L}/><path d="M18 270v-54q0-14 16-14t16 14v24h100v-24q0-14 16-14t16 14v54z" fill="#a65a48" ${L}/>`;
 const STRIPS = [
-  { id: 'boxing', title: 'A foot in both camps', date: 'Today', auto: true, match: ['HUL', 'LIV'], talk: [[['Pip', 'Hull play Liverpool on Boxing Day. You follow both, Gaffer.']], [['Gaffer', 'Which means I cannot lose.'], ['Pip', 'Or win.']], [['Gaffer', 'Whoever scores, I said they would.']]], alt: 'Pip points out that the Gaffer supports both teams on Boxing Day. He says that whoever wins, he said so. Then he admits he wants both of them to lose to the kettle.', panels: id => [
-    panel(0, id, '#f6d9a4', pitch, goalposts + P.pip(108, 292, { look: 1 }) + P.gaffer(272, 296, { look: -1, arm: 'folded' }) + P.say(10, 12, 240, ['Hull play Liverpool on Boxing', 'Day. You follow both, Gaffer.'], 106, 134)),
-    panel(1, id, '#bfe0dc', pitch, P.pip(82, 296, { look: 1, mood: 'flat', tablet: false }) + P.gaffer(250, 296, { look: -1, mood: 'shout', arm: 'point' }) + P.say(120, 10, 228, ['Which means I cannot lose.'], 244, 96) + P.say(14, 66, 122, ['Or win.'], 86, 134)),
-    panel(2, id, '#f0b98c', room(0, '#c9a27a'), tv + chair + P.gaffer(100, 268, { mood: 'smug', arm: 'biscuit', sit: true }) + P.dog(286, 298, { look: -1, s: .82 }) + P.say(170, 14, 178, ['Whoever scores,', 'I said they would.'], 132, 96)) ] },
   { id: 'var', title: 'Checking', date: 'Yesterday', talk: [[['Gaffer', 'This is Var. He is very thorough.']], [[null, 'Four minutes later'], ['Var', 'Checking.']], [['Gaffer', 'Slow. But he gets there, and he never says sorry.']]], alt: 'The Gaffer\'s whippet, Var, stares at a biscuit for a very long time and then eats the plate\'s only biscuit. The Gaffer says at least he got to a decision.', panels: id => [
     panel(0, id, '#cfe3e8', room(0, '#b98d74'), P.gaffer(82, 298, { arm: 'point', look: 1 }) + P.dog(210, 298, { stare: true, s: .95 }) + P.biscuit(322, 290) + P.say(118, 12, 230, ['This is Var. He is very', 'thorough.'], 118, 112)),
     panel(1, id, '#cfe3e8', room(0, '#b98d74'), P.cap(12, 12, 196, 'Four minutes later') + P.dog(150, 296, { stare: true, s: 1.5 }) + P.biscuit(318, 286, 1.2) + P.say(222, 60, 126, ['Checking.'], 262, 136, 0)),
@@ -83,4 +76,8 @@ function strip(s, size = 'h3') {
   const el = h('figure', { class: 'strip' }), plain = () => into(el, h(size, {}, s.title), drawn(s));
   if (illustrated(s)) { el.classList.add('inked'); into(el, h(size, {}, s.title), s.talk.map((_, i) => pane(s, i, () => { el.classList.remove('inked'); plain(); }))); } else plain();
   return el;
+}
+// The daily comic from Lull. Its pictures leave the top quarter empty, and the words are set there as real text. When the text is large the paper above the picture grows to fit it.
+function daily(c, base, fail) {
+  return h('figure', { class: 'strip daily' }, h('h2', {}, c.title), c.panels.map(p => h('div', { class: 'pane' }, h('p', { class: 'words' }, h('span', {}, '\u201c' + p.says.replace(/^["\u201c]|["\u201d]$/g, '') + '\u201d')), h('img', { src: base + p.file, alt: p.alt, width: 1080, height: 930, onerror: fail }))), h('figcaption', { class: 'by' }, 'Written and drawn by AI from the day\'s news.'));
 }

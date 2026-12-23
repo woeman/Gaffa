@@ -6,7 +6,7 @@ const Front = (() => {
   const trial = new URLSearchParams(location.search).get('sample') === 'news'; // index.html?sample=news shows four stories kept in tools/
   const BASE = trial ? 'tools/sample-news/' : 'https://woeman.github.io/lull/', DIR = BASE + 'data/daily/', SAVED = 'gaffa-news-v1';
   const LABEL = { markets: 'Markets', politics: 'Politics', tech: 'Technology', insurance: 'Insurance' };
-  const st = { day: null, nums: null, state: 'loading', at: 0 }; // state: loading, live (the files were read) or offline
+  const st = { day: null, nums: null, comic: null, state: 'loading', at: 0 }; // state: loading, live (the files were read) or offline
   const views = new Set();
 
   /* Reading the files */
@@ -15,13 +15,15 @@ const Front = (() => {
   const isDay = x => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x));
   const list = x => Array.isArray(x) ? x : [];
   const SAD = /\b(dies|died|dead|deaths?|deadly|dying|kill(s|ed|ing)?|fatal(ly|ity|ities)?|injur(y|ies|ed)|bod(y|ies) found|murder(s|ed)?|suicide|homeless|evacuat\w+|missing (person|people|man|woman|child))\b/i;
+  // A new drawing is made for its story, so it may run with an evacuation, but never with a death or an injury. The old engravings run with neither.
+  const HURT = new RegExp(SAD.source.replace('evacuat\\w+|', ''), 'i'), ART = /^data\/daily\/art\/[\w-]+\.(webp|jpg|png)$/, isNew = file => /\/\d{4}-\d\d-\d\d-[\w-]+\.\w+$/.test(file);
   // Lull's eight lenses: ways of reading the same story. Some stories have none.
   const LENS = { spectrum: ['Spectrum', 'How it looks from the political left through to the right'], prism: ['Prism', 'How seven famous economists might see it'], ethos: ['Ethos', 'The rights and wrongs of it'], signal: ['Signal', 'What changed, and who feels it next'], macro: ['Macro', 'The wider economy'], geopol: ['Geopol', 'Who has power here, and what they want'], game: ['Game', 'What happens if each side cooperates, or does not'], behav: ['Behav', 'The habits of mind at work'] };
   const WHO = { Smith: 'Adam Smith', Marx: 'Karl Marx', Keynes: 'John Maynard Keynes', Hayek: 'Friedrich Hayek', Friedman: 'Milton Friedman', North: 'Douglass North', Buchanan: 'James Buchanan' };
   function readLenses(s) {
     const fw = s.frameworks && typeof s.frameworks === 'object' ? s.frameworks : {}, all = Object.keys(LENS).map(id => {
       const p = fw[id]?.positions, views = p && typeof p === 'object' ? Object.entries(p).slice(0, 8).map(([k, v]) => [words(k, 40), words(Array.isArray(v) ? v.filter(x => typeof x === 'string').join(' ') : v, 1500)]).filter(x => x[0] && x[1]) : [];
-      return { id, sum: words(fw[id]?.summary, 400), views }; }).filter(x => x.views.length);
+      return { id, sum: words(fw[id]?.summary, 600), views, misses: words(fw[id]?.misses, 600) }; }).filter(x => x.views.length || x.sum || x.misses);
     const sp = s.spotlight, id = words(sp?.lens, 20).toLowerCase(), text = words(Array.isArray(sp?.text) ? sp.text.join(' ') : sp?.text, 900);
     return { all, spot: Object.hasOwn(LENS, id) && text ? { id, who: words(sp.position, 40), text, fits: words(sp.fits, 400) } : null };
   }
@@ -32,14 +34,20 @@ const Front = (() => {
     let long = list(s.long?.paragraphs).slice(0, 14).map(p => ({ heading: words(p?.heading, 90), text: words(p?.text, 3000) })).filter(p => p.text);
     if (!long.length && take && take !== why && take !== summary) long = [{ heading: '', text: take }];
     const src = list(s.long?.sources).map(x => [words(x?.name, 80), https(x?.link)]).filter(x => x[0] && x[1]).slice(0, 5), link = https(s.link);
-    const sad = SAD.test(title + ' ' + summary + ' ' + why), a = s.art, art = !sad && a && /^data\/daily\/art\/[\w-]+\.(webp|jpg|png)$/.test(a.file) ? { file: a.file, alt: words(a.alt, 300), w: +a.width || 900, h: +a.height || 507 } : null;
+    const all = title + ' ' + summary + ' ' + why, sad = SAD.test(all), a = s.art, art = a && ART.test(a.file) && !(isNew(a.file) ? HURT : SAD).test(all) ? { file: a.file, alt: words(a.alt, 300), w: +a.width || 900, h: +a.height || 507 } : null;
     return { id: LABEL[s.id] ? s.id : '', topic: LABEL[topic.toLowerCase()] || (topic ? topic[0].toUpperCase() + topic.slice(1) : LABEL[s.id] || 'News'), title, summary, why, from, link, long, src: src.length ? src : link ? [[from, link]] : [], art, sad, lens: readLenses(s), lead: s.lead === true || !!first };
+  }
+  // The day's comic: three pictures and a line for each. A comic with a piece missing, or about a sad story, is left out.
+  function readComic(d, stories) {
+    const c = d.comic, panels = list(c?.panels).map(p => ({ file: ART.test(p?.file) ? p.file : '', alt: words(p?.alt, 400), who: words(p?.who, 60), says: words(p?.says, 200) }));
+    if (panels.length !== 3 || panels.some(p => !p.file || !p.says) || stories.some(s => s.id && s.id === c.story && s.sad)) return null;
+    return { iso: d.dateISO, title: words(c.title, 90) || 'The Gaffer', panels };
   }
   function readDay(d) {
     if (!d || !isDay(d.dateISO)) return null;
     const many = list(d.stories).map(s => readStory(s)).filter(Boolean).slice(0, 6), stories = many.length ? many.sort((a, b) => b.lead - a.lead) : [readStory(d, true)].filter(Boolean);
     const w = d.watch && words(d.watch.text) && isDay(d.watch.date) ? { text: words(d.watch.text), date: d.watch.date, from: words(d.watch.source, 80), link: https(d.watch.link) } : null;
-    return stories.length ? { iso: d.dateISO, stories, watch: w } : null;
+    return stories.length ? { iso: d.dateISO, stories, watch: w, comic: readComic(d, stories) } : null;
   }
   const num = v => typeof v === 'number' && isFinite(v) ? v : null;
   function readNumbers(m) {
@@ -52,23 +60,28 @@ const Front = (() => {
   }
   // The newest day in the list that can be read. If the list is empty this gives null, and the saved copy stays.
   async function newest() {
-    const days = list((await get('index.json'))?.days).map(d => d?.dateISO).filter(isDay).sort().reverse().slice(0, 3); let bad = null;
-    for (const d of days) try { const x = readDay(await get(d + '.json')); if (x) return x; } catch (e) { bad = e; }
+    const days = list((await get('index.json'))?.days).map(d => d?.dateISO).filter(isDay).sort().reverse(); let bad = null;
+    for (const d of days.slice(0, 3)) try { const x = readDay(await get(d + '.json')); if (x) { if (!x.comic && !st.comic) older(days.filter(o => o < d).slice(0, 5)); return x; } } catch (e) { bad = e; }
     if (bad) throw bad; return null;
   }
+  // With no comic today, the Comics page can still show the last one.
+  async function older(days) {
+    for (const d of days) try { const c = readDay(await get(d + '.json'))?.comic; if (c) { st.comic ||= c; keep(); redraw(); return; } } catch {}
+  }
+  const keep = () => { if (!trial) try { localStorage.setItem(SAVED, JSON.stringify({ v: 1, day: st.day, nums: st.nums, comic: st.comic })); } catch {} };
   let busy = null;
   function load() {
     return busy || (busy = (async () => {
       const before = JSON.stringify([st.day, st.nums, st.state]);
       const [d, m] = await Promise.all([newest().catch(() => new Promise(r => setTimeout(r, 2000)).then(newest)).then(x => ({ x }), () => null), get('markets.json').then(readNumbers).catch(() => null)]);
-      if (d?.x) st.day = d.x; if (m) st.nums = m; st.state = d ? 'live' : 'offline'; st.at = Date.now(); busy = null;
-      if (!trial && (d?.x || m)) try { localStorage.setItem(SAVED, JSON.stringify({ v: 1, day: st.day, nums: st.nums })); } catch {}
+      if (d?.x) { st.day = d.x; st.comic = d.x.comic || st.comic; } if (m) st.nums = m; st.state = d ? 'live' : 'offline'; st.at = Date.now(); busy = null;
+      if (d?.x || m) keep();
       if (JSON.stringify([st.day, st.nums, st.state]) !== before) redraw();
     })());
   }
   function redraw() { for (const v of [...views]) if (v.el.isConnected) v.draw(); else views.delete(v); }
   function live(el, draw) { for (const v of [...views]) if (!v.el.isConnected) views.delete(v); views.add({ el, draw }); draw(); return el; }
-  if (!trial) try { const s = JSON.parse(localStorage.getItem(SAVED)); if (s?.v === 1 && isDay(s.day?.iso) && s.day.stories?.length) st.day = s.day; if (s?.v === 1 && Array.isArray(s.nums)) st.nums = s.nums; } catch {}
+  if (!trial) try { const s = JSON.parse(localStorage.getItem(SAVED)); if (s?.v === 1 && isDay(s.day?.iso) && s.day.stories?.length) st.day = s.day; if (s?.v === 1 && Array.isArray(s.nums)) st.nums = s.nums; if (s?.v === 1 && isDay(s.comic?.iso) && s.comic.panels?.length === 3) st.comic = s.comic; } catch {}
   load(); document.addEventListener('visibilitychange', () => { if (!document.hidden && (st.state === 'offline' || Date.now() - st.at > 20 * 6e4)) load(); }); addEventListener('online', load);
 
   /* Dates and the one line that says how fresh this is */
@@ -89,21 +102,22 @@ const Front = (() => {
   const by = s => h('p', { class: 'by' }, s.from + ', ' + date(st.day.iso, { day: 'numeric', month: 'long' }));
   const why = s => s.why && h('p', { class: 'why' }, s.why);
   const out = s => s.link && h('a', { class: 'btn', href: s.link, target: '_blank', rel: 'noopener' }, h('span', {}, 'Read it at ' + s.from));
-  const plate = (s, small) => s.art && h('img', { class: 'plate', src: BASE + s.art.file, alt: small ? '' : s.art.alt, width: s.art.w, height: s.art.h, loading: small ? 'lazy' : null, decoding: 'async', onerror: e => e.target.remove() });
+  const plate = (s, small) => s.art && h('img', { class: 'plate', src: BASE + s.art.file, alt: small ? '' : s.art.alt, width: s.art.w, height: s.art.h, loading: small ? 'lazy' : null, decoding: 'async', onerror: e => (e.target.closest('figure') || e.target).remove() });
   const aloud = s => Voice.button([s.title, s.summary, s.why && 'Why it matters. ' + s.why].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' '));
-  // One lens at a time. The featured one comes first, and the buttons swap the words in place.
+  // The story's main lens stands open, and a menu underneath swaps in any of the others.
   function lenses(s) {
     const { all = [], spot = null } = s.lens || {}; if (!all.length && !spot) return null;
-    const box = h('div', { class: 'lensbox' }), text = h('div', { class: 'lensin', 'aria-live': 'polite' }); let at = spot ? spot.id : all[0].id;
-    const chips = all.map(x => h('button', { type: 'button', class: 'chip', onclick: () => { at = x.id; draw(); } }, LENS[x.id][0]));
-    const draw = () => {
-      const x = all.find(x => x.id === at), sp = spot?.id === at ? spot : null; all.forEach((x, i) => chips[i].setAttribute('aria-pressed', x.id === at));
-      into(text, h('p', { class: 'kick' }, (sp ? 'The lens that matters: ' : 'Lens: ') + LENS[at][0]), h('p', { class: 'by' }, LENS[at][1] + '.'),
-        sp ? [sp.who && h('h4', {}, WHO[sp.who] || sp.who), h('p', {}, sp.text), sp.fits && h('p', { class: 'by' }, sp.fits)] : x.sum && h('p', {}, x.sum),
-        x && x.views.map(([k, v]) => h('details', { class: 'view' }, h('summary', { class: 'fold' }, h('h4', {}, (WHO[k] || k) + (sp?.who === k ? ', in full' : ''))), h('p', {}, v))));
+    const main = !all.length || all.some(x => x.id === spot?.id) ? spot.id : all[0].id, text = h('div', { class: 'lensin', 'aria-live': 'polite' }), more = all.filter(x => x.id !== main);
+    const draw = id => {
+      const x = all.find(x => x.id === id);
+      into(text, h('p', { class: 'kick' }, id === main ? 'The main lens' : 'Another lens'), h('h3', {}, LENS[id][0]), h('p', { class: 'by' }, LENS[id][1] + '.'),
+        x ? [x.sum && h('p', { class: 'sum' }, x.sum), x.views.map(([k, v]) => [h('h4', {}, WHO[k] || k), h('p', {}, v)]), x.misses && [h('h4', {}, 'What this lens misses'), h('p', {}, x.misses)]] : [spot.who && h('h4', {}, WHO[spot.who] || spot.who), h('p', {}, spot.text), spot.fits && h('p', { class: 'by' }, spot.fits)]);
     };
-    draw(); box.append(...tidy([all.length > 1 && [h('p', { class: 'kick' }, 'Look through a lens'), h('div', { class: 'chips', role: 'group', 'aria-label': 'Choose a lens' }, chips)], text])); return box;
+    // If the lens's name has gone off the top, come back up to it, so the new words are read from the start.
+    const pick = more.length && h('label', { class: 'pick' }, h('span', {}, 'Look through another lens'), h('select', { onchange: e => { draw(e.target.value); const now = text.getBoundingClientRect().top; if (now < 90) scrollBy(0, now - 90); } }, h('option', { value: main }, LENS[main][0] + ' (main lens)'), more.map(x => h('option', { value: x.id }, LENS[x.id][0]))));
+    draw(main); return h('section', { class: 'lensbox', 'aria-label': 'Lenses' }, text, pick);
   }
+  // On a News card it is folded away, so the card keeps to the screen.
   function lensFold(s) {
     if (!s.lens?.all?.length && !s.lens?.spot) return null; let full = false;
     return h('details', { class: 'lensfold', ontoggle: e => { if (e.currentTarget.open && !full) { full = true; e.currentTarget.append(lenses(s)); } } }, h('summary', { class: 'fold' }, h('h4', {}, 'Look through a lens')));
@@ -114,7 +128,17 @@ const Front = (() => {
     return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic, h('span', {}, s.from + ', ' + date(st.day.iso, { day: 'numeric', month: 'long' }))), h('h2', {}, h('a', { href: '#' + to }, s.title)), h('p', { class: 'sum' }, s.summary), // why it matters is in the full story
       h('div', { class: 'row' }, link('Read the story', null, to, 'main'), aloud(s)), lensFold(s));
   }
-  const credit = () => h('p', { class: 'by fine' }, 'Summaries and lenses are written by AI from the linked reports.' + (wanted().some(s => s.art) ? ' Engravings are from The Cedent.' : ''));
+  const credit = () => {
+    const art = wanted().filter(s => s.art).map(s => isNew(s.art.file)), comic = !!todays();
+    return h('p', { class: 'by fine' }, 'Summaries and lenses are written by AI from the linked reports.' + (art.includes(true) ? ' New drawings' + (comic ? ' and the comic' : '') + ' are drawn by AI.' : comic ? ' The comic is drawn by AI.' : '') + (art.includes(false) ? ' The old engravings are from The Cedent.' : ''));
+  };
+
+  /* The daily comic. If a picture will not load, the comic goes and the page closes up. */
+  const todays = () => has('comics') && st.day?.comic;
+  const comicKick = c => (trial ? 'Sample comic, ' : age(c.iso) === 0 ? 'Today\'s comic, ' : 'Comic from ') + date(c.iso);
+  const comicCard = c => h('div', {}, h('p', { class: 'kick' }, comicKick(c)), daily(c, BASE, () => { if (st.day?.comic?.iso === c.iso) st.day.comic = null; if (st.comic?.iso === c.iso) st.comic = null; redraw(); }));
+  // The Comics page: the newest daily strip, with its date, and then the rest.
+  function comics(rest) { const d = deck('comics'); return live(d, () => d.set([st.comic && (() => comicCard(st.comic)), ...rest])); }
 
   /* Market numbers */
   const HOW = { oil: ['Brent oil', v => 'US$' + v.toFixed(2)], us10y: ['US 10-year yield', v => v.toFixed(2) + '%'], btc: ['Bitcoin', v => 'US$' + Math.round(v).toLocaleString('en-AU')], audusd: ['Australian dollar', v => 'US ' + (v * 100).toFixed(2) + 'c'] };
@@ -170,7 +194,7 @@ const Front = (() => {
         goRow('globe', 'Japan, Korea and insurance', 'Looked up by hand on ' + NEWS.checked, 'brief'), has('work') && goRow('pen', 'What\'s on your plate?', 'Lean those stories your way', 'plate'), credit());
       const list = st.day ? wanted().map(s => () => card(s)) : st.state === 'loading' ? [() => h('div', { class: 'hold', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))] : byHand();
       const first = list[0] || (() => h('p', {}, 'There is nothing here with the interests you have picked.')); list[0] = () => h('div', {}, fresh(), first());
-      d.set([...list, ...pairs(), st.day && more]);
+      d.set([...list, todays() && (() => comicCard(st.day.comic)), ...pairs(), st.day && more]);
     });
   }
   function story() {
@@ -179,9 +203,9 @@ const Front = (() => {
       if (wasFor && st.day.iso !== wasFor && el.childNodes.length) return; // a newer day arrived, but do not change the page under someone reading it
       const s = st.day?.stories[n]; if (!s) { into(el, h('h1', { style: { 'font-size': '2.25rem', margin: '22px 0 10px' } }, 'News'), h('p', {}, st.state === 'loading' ? 'Fetching the story…' : st.day ? 'That story is not here any more.' : 'The news could not be reached just now.'), h('div', { class: 'row' }, link('All the news', 'news', 'news', 'main'))); return; }
       const all = wanted(), next = all[all.indexOf(s) + 1], whole = () => [s.title, s.summary, s.why, ...s.long.map(p => p.text)].join('. ').replace(/([.!?])\. /g, '$1 ');
-      into(el, h('p', { class: 'kick', style: { margin: '22px 0 0' } }, s.topic), h('h1', {}, s.title), by(s), plate(s), h('p', { class: 'lead' }, s.summary), why(s), h('div', { class: 'row' }, s.long.length ? null : out(s), Voice.button(whole)), s.long.map(p => [p.heading && h('h2', {}, p.heading), h('p', { class: 'para' }, p.text)]), lensFold(s), s.src.length ? srcs(s.src) : null,
+      into(el, h('p', { class: 'kick', style: { margin: '22px 0 0' } }, s.topic), h('h1', {}, s.title), by(s), s.art && h('figure', { class: 'pic' }, plate(s), h('figcaption', { class: 'by' }, isNew(s.art.file) ? 'Drawn by AI for this story.' : 'Engraving from The Cedent.')), h('p', { class: 'lead' }, s.summary), why(s), h('div', { class: 'row' }, s.long.length ? null : out(s), Voice.button(whole)), s.long.map(p => [p.heading && h('h2', {}, p.heading), h('p', { class: 'para' }, p.text)]), lenses(s), s.src.length ? srcs(s.src) : null,
         h('div', { class: 'row', style: { 'margin-top': '26px' } }, next ? link('Next: ' + next.title, 'next', 'story/' + st.day.stories.indexOf(next), 'wide main') : null, link('All the news', 'back', 'news', next ? 'wide' : 'wide main')));
     });
   }
-  return { lead, cards, story, forget() { try { localStorage.removeItem(SAVED); } catch {} } };
+  return { lead, cards, story, comics, forget() { try { localStorage.removeItem(SAVED); } catch {} } };
 })();
