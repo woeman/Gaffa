@@ -326,7 +326,7 @@ html[data-size=largest] .nums li,html[data-size=large][data-look=glass] .nums li
 
 /* The orb at the top. On the first page it takes all the room there is. Elsewhere it sits beside the title. */
 .orbtop{max-width:620px;width:100%;margin:0 auto;padding:8px 20px 6px 14px;display:flex;align-items:center;gap:14px}
-.stage{flex:none;width:92px;height:92px;display:flex;align-items:center;justify-content:center}
+.stage{flex:none;width:92px;height:92px;position:relative}.stage .fig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .stage .fig{width:104px}[data-look=swiss] .stage .fig{width:92px}
 .otext{flex:1;position:relative;z-index:1}.otext h1,.otext .title{font:var(--dw) 1.75rem/1.1 var(--display);letter-spacing:var(--dt);text-wrap:balance}[data-look=ink] .otext h1,[data-look=ink] .otext .title{font-style:italic}
 .hint{font:500 .88rem/1.3 var(--label);color:var(--ink2);margin-top:5px}

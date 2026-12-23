@@ -17,7 +17,7 @@ function drawTabs() {
 const Orb = (() => {
   const stage = h('div', { class: 'stage' }), text = h('div', { class: 'otext' }), el = h('header', { class: 'orbtop' }, stage, text); let orb = null;
   // On the first page the orb is as large as the room left for it.
-  new ResizeObserver(() => stage.style.setProperty('--room', Math.floor(Math.min(stage.clientWidth, stage.clientHeight * 1.12)) + 'px')).observe(stage);
+  new ResizeObserver(() => requestAnimationFrame(() => stage.style.setProperty('--room', Math.floor(Math.min(stage.clientWidth, stage.clientHeight * 1.12)) + 'px'))).observe(stage);
   function seat() { if (orb?.look === lookNow().id) return; orb?.stop(); orb = mountOrb(Surprise.show); into(stage, orb.el); }
   return { el, seat, say: (...x) => into(text, ...x), spin: () => orb.spin(), focus: () => $('.grip', stage)?.focus({ preventScroll: true }) };
 })();

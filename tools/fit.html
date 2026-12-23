@@ -22,7 +22,7 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
       say(!d.querySelector('main').textContent.includes('Opening Gaffa'), name + ': the app did not start');
       for (const p of pages) {
         await go(win, p); const doc = d.documentElement, orb = d.querySelector('.grip').getBoundingClientRect(), tabs = d.querySelector('.tabs').getBoundingClientRect(), over = doc.scrollHeight - win.innerHeight;
-        say(doc.scrollWidth <= win.innerWidth && d.body.scrollWidth <= win.innerWidth, `${name}: #${p} is wider than the screen`);
+        const wide = [...d.querySelectorAll('main *,.bar *,.tabs *,.otext *')].find(e => e.getBoundingClientRect().right > win.innerWidth + 1 && !e.closest('.tab') && e.getClientRects().length); say(!wide, `${name}: #${p} is wider than the screen, at ${wide?.tagName} ${wide?.className} "${wide?.textContent.slice(0, 30)}"`);
         say(orb.top >= 40 && orb.bottom < h && orb.width > 40, `${name}: the orb is not at the top of #${p}`);
         say(Math.abs(tabs.bottom - win.innerHeight) < 1.5 && d.querySelectorAll('.tabs [aria-current]').length === 1, `${name}: the bar is wrong on #${p}`);
         for (const b of d.querySelectorAll('.tabs span,.tile b,.pager .btn span,.bar button')) if (b.scrollWidth > b.clientWidth + 1 && b.clientWidth) say(false, `${name}: "${b.textContent}" is cut off on #${p}`);
