@@ -15,6 +15,16 @@ const Front = (() => {
   const isDay = x => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x));
   const list = x => Array.isArray(x) ? x : [];
   const SAD = /\b(dies|died|dead|deaths?|deadly|dying|kill(s|ed|ing)?|fatal(ly|ity|ities)?|injur(y|ies|ed)|bod(y|ies) found|murder(s|ed)?|suicide|homeless|evacuat\w+|missing (person|people|man|woman|child))\b/i;
+  // Lull's eight lenses: ways of reading the same story. Some stories have none.
+  const LENS = { spectrum: ['Spectrum', 'How it looks from the political left through to the right'], prism: ['Prism', 'How seven famous economists might see it'], ethos: ['Ethos', 'The rights and wrongs of it'], signal: ['Signal', 'What changed, and who feels it next'], macro: ['Macro', 'The wider economy'], geopol: ['Geopol', 'Who has power here, and what they want'], game: ['Game', 'What happens if each side cooperates, or does not'], behav: ['Behav', 'The habits of mind at work'] };
+  const WHO = { Smith: 'Adam Smith', Marx: 'Karl Marx', Keynes: 'John Maynard Keynes', Hayek: 'Friedrich Hayek', Friedman: 'Milton Friedman', North: 'Douglass North', Buchanan: 'James Buchanan' };
+  function readLenses(s) {
+    const fw = s.frameworks && typeof s.frameworks === 'object' ? s.frameworks : {}, all = Object.keys(LENS).map(id => {
+      const p = fw[id]?.positions, views = p && typeof p === 'object' ? Object.entries(p).slice(0, 8).map(([k, v]) => [words(k, 40), words(Array.isArray(v) ? v.filter(x => typeof x === 'string').join(' ') : v, 1500)]).filter(x => x[0] && x[1]) : [];
+      return { id, sum: words(fw[id]?.summary, 400), views }; }).filter(x => x.views.length);
+    const sp = s.spotlight, id = words(sp?.lens, 20).toLowerCase(), text = words(Array.isArray(sp?.text) ? sp.text.join(' ') : sp?.text, 900);
+    return { all, spot: Object.hasOwn(LENS, id) && text ? { id, who: words(sp.position, 40), text, fits: words(sp.fits, 400) } : null };
+  }
   function readStory(s, first) {
     if (!s || typeof s !== 'object') return null;
     const title = words(s.title, 200), summary = words(s.summary); if (!title || !summary) return null;
@@ -23,7 +33,7 @@ const Front = (() => {
     if (!long.length && take && take !== why && take !== summary) long = [{ heading: '', text: take }];
     const src = list(s.long?.sources).map(x => [words(x?.name, 80), https(x?.link)]).filter(x => x[0] && x[1]).slice(0, 5), link = https(s.link);
     const sad = SAD.test(title + ' ' + summary + ' ' + why), a = s.art, art = !sad && a && /^data\/daily\/art\/[\w-]+\.(webp|jpg|png)$/.test(a.file) ? { file: a.file, alt: words(a.alt, 300), w: +a.width || 900, h: +a.height || 507 } : null;
-    return { id: LABEL[s.id] ? s.id : '', topic: LABEL[topic.toLowerCase()] || (topic ? topic[0].toUpperCase() + topic.slice(1) : LABEL[s.id] || 'News'), title, summary, why, from, link, long, src: src.length ? src : link ? [[from, link]] : [], art, lead: s.lead === true || !!first };
+    return { id: LABEL[s.id] ? s.id : '', topic: LABEL[topic.toLowerCase()] || (topic ? topic[0].toUpperCase() + topic.slice(1) : LABEL[s.id] || 'News'), title, summary, why, from, link, long, src: src.length ? src : link ? [[from, link]] : [], art, sad, lens: readLenses(s), lead: s.lead === true || !!first };
   }
   function readDay(d) {
     if (!d || !isDay(d.dateISO)) return null;
@@ -81,14 +91,31 @@ const Front = (() => {
   const out = s => s.link && h('a', { class: 'btn', href: s.link, target: '_blank', rel: 'noopener' }, h('span', {}, 'Read it at ' + s.from));
   const plate = (s, small) => s.art && h('img', { class: 'plate', src: BASE + s.art.file, alt: small ? '' : s.art.alt, width: s.art.w, height: s.art.h, loading: small ? 'lazy' : null, decoding: 'async', onerror: e => e.target.remove() });
   const aloud = s => Voice.button([s.title, s.summary, s.why && 'Why it matters. ' + s.why].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' '));
+  // One lens at a time. The featured one comes first, and the buttons swap the words in place.
+  function lenses(s) {
+    const { all = [], spot = null } = s.lens || {}; if (!all.length && !spot) return null;
+    const box = h('div', { class: 'lensbox' }), text = h('div', { class: 'lensin', 'aria-live': 'polite' }); let at = spot ? spot.id : all[0].id;
+    const chips = all.map(x => h('button', { type: 'button', class: 'chip', onclick: () => { at = x.id; draw(); } }, LENS[x.id][0]));
+    const draw = () => {
+      const x = all.find(x => x.id === at), sp = spot?.id === at ? spot : null; all.forEach((x, i) => chips[i].setAttribute('aria-pressed', x.id === at));
+      into(text, h('p', { class: 'kick' }, (sp ? 'The lens that matters: ' : 'Lens: ') + LENS[at][0]), h('p', { class: 'by' }, LENS[at][1] + '.'),
+        sp ? [sp.who && h('h4', {}, WHO[sp.who] || sp.who), h('p', {}, sp.text), sp.fits && h('p', { class: 'by' }, sp.fits)] : x.sum && h('p', {}, x.sum),
+        x && x.views.map(([k, v]) => h('details', { class: 'view' }, h('summary', { class: 'fold' }, h('h4', {}, (WHO[k] || k) + (sp?.who === k ? ', in full' : ''))), h('p', {}, v))));
+    };
+    draw(); box.append(...tidy([all.length > 1 && [h('p', { class: 'kick' }, 'Look through a lens'), h('div', { class: 'chips', role: 'group', 'aria-label': 'Choose a lens' }, chips)], text])); return box;
+  }
+  function lensFold(s) {
+    if (!s.lens?.all?.length && !s.lens?.spot) return null; let full = false;
+    return h('details', { class: 'lensfold', ontoggle: e => { if (e.currentTarget.open && !full) { full = true; e.currentTarget.append(lenses(s)); } } }, h('summary', { class: 'fold' }, h('h4', {}, 'Lenses')));
+  }
   // The lead has its picture, summary and why. The others are a row each, and the whole row opens the story.
   function card(s, i) {
     const to = '#story/' + st.day.stories.indexOf(s);
-    if (i) return h('article', { class: 'story next1' }, plate(s, true), h('p', { class: 'kick' }, s.topic), h('h3', {}, h('a', { href: to }, s.title)), h('p', { class: 'sum' }, s.why || s.summary), h('span', { class: 'on', 'aria-hidden': 'true' }, 'Read on'));
+    if (i) return h('article', { class: 'story next1' }, plate(s, true), h('p', { class: 'kick' }, s.topic), h('h3', {}, h('a', { href: to }, s.title)), h('p', { class: 'sum' }, s.why || s.summary), h('span', { class: 'on', 'aria-hidden': 'true' }, 'Read on'), lensFold(s));
     return h('article', { class: 'story lead1' }, plate(s), h('p', { class: 'kick' }, s.topic), h('h2', {}, h('a', { href: to }, s.title)), h('p', { class: 'sum' }, s.summary), why(s), by(s),
-      h('div', { class: 'row' }, s.long.length ? link('Read the story', null, to.slice(1), 'main') : out(s), aloud(s)));
+      h('div', { class: 'row' }, s.long.length ? link('Read the story', null, to.slice(1), 'main') : out(s), aloud(s)), s.sad ? lensFold(s) : lenses(s));
   }
-  const credit = () => st.day && h('p', { class: 'by fine' }, 'Summaries written by AI from the linked reports.' + (wanted().some(s => s.art) ? ' Engravings from The Cedent.' : ''));
+  const credit = () => st.day && h('p', { class: 'by fine' }, (wanted().some(s => s.lens?.all.length) ? 'Summaries and lenses' : 'Summaries') + ' written by AI from the linked reports.' + (wanted().some(s => s.art) ? ' Engravings from The Cedent.' : ''));
   // If nothing has ever been fetched, the hand-written items stand in.
   function handCards() {
     const a = newsFor().filter(i => i.topic !== 'football'), b = a.length ? a : NEWS.items.filter(i => i.topic !== 'football');
@@ -134,7 +161,7 @@ const Front = (() => {
       if (wasFor && st.day.iso !== wasFor && el.childNodes.length) return; // a newer day arrived, but do not change the page under someone reading it
       const s = st.day?.stories[n]; if (!s) { into(el, h('h1', { style: { 'font-size': '2.25rem', margin: '22px 0 10px' } }, 'News'), h('p', {}, st.state === 'loading' ? 'Fetching the story…' : st.day ? 'That story is not here any more.' : 'The news could not be reached just now.'), h('div', { class: 'row' }, link('All the news', 'news', 'news', 'main'))); return; }
       const all = wanted(), next = all[all.indexOf(s) + 1], whole = () => [s.title, s.summary, s.why, ...s.long.map(p => p.text)].join('. ').replace(/([.!?])\. /g, '$1 ');
-      into(el, h('p', { class: 'kick', style: { margin: '22px 0 0' } }, s.topic), h('h1', {}, s.title), by(s), plate(s), h('p', { class: 'lead' }, s.summary), why(s), h('div', { class: 'row' }, Voice.button(whole)), s.long.map(p => [p.heading && h('h2', {}, p.heading), h('p', { class: 'para' }, p.text)]), s.src.length ? srcs(s.src) : null,
+      into(el, h('p', { class: 'kick', style: { margin: '22px 0 0' } }, s.topic), h('h1', {}, s.title), by(s), plate(s), h('p', { class: 'lead' }, s.summary), why(s), h('div', { class: 'row' }, Voice.button(whole)), s.long.map(p => [p.heading && h('h2', {}, p.heading), h('p', { class: 'para' }, p.text)]), lensFold(s), s.src.length ? srcs(s.src) : null,
         h('div', { class: 'row', style: { 'margin-top': '26px' } }, next ? link('Next: ' + next.title, 'next', 'story/' + st.day.stories.indexOf(next), 'wide main') : link('All the news', 'news', 'news', 'wide main'), link('Back to home', 'back', 'home', 'wide')));
     });
   }
