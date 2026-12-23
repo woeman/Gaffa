@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<!-- Gaffa at phone size, for checking on a bigger screen. tools/phone.html#puzzles opens that page. Add ?w=360&h=640 for a smaller phone. -->
+<html lang="en-AU"><meta charset="utf-8"><title>Gaffa at phone size</title>
+<style>body{margin:0;background:#777;display:grid;place-items:start center}iframe{border:0;background:#fff}</style>
+<script>const q = new URLSearchParams(location.search), f = document.createElement('iframe'); f.width = q.get('w') || 390; f.height = q.get('h') || 844; f.title = 'Gaffa'; f.allow = 'autoplay'; f.src = '../index.html' + location.hash; document.documentElement.append(f); addEventListener('hashchange', () => { f.contentWindow.location.hash = location.hash; });</script>
+</html>
