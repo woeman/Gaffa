@@ -9,6 +9,8 @@ A phone-sized morning page that opens on the news. Below that: insurance, words 
 
 - `js/news.js` reads the stories that [Lull](https://github.com/woeman/lull) publishes each morning at `https://woeman.github.io/lull/data/daily/`: `index.json`, the newest `YYYY-MM-DD.json`, and `markets.json` if it is there. Gaffa has no API key and must never have one.
 - Two shapes work. One story in the file's top level (the first version), or a `stories` list of up to four with a `long` read each. `docs/daily-news.md` in the Lull repository describes the fields.
+- The home page shows the lead with its picture, then a row for each other story. A story about a death or an injury never gets a picture. Each price in `markets.json` is drawn with its past year (`year`, one value a week) and a dashed average (`yearAverage`); without those it is just the figure.
+- Lenses come from `frameworks` and `spotlight`, inside each story or at the top of a one-story file. The lead shows them open, the others behind a "Lenses" row, and a story without any shows nothing. On a story about a death or an injury they start closed.
 - Everything fetched is shown as plain text. Links must be https. Pictures come only from Lull's `data/daily/art/`, and a story about a death or an injury runs without one.
 - The page always says which day the stories are from. If they cannot be reached it shows the last copy saved on the phone, and failing that the hand-written items.
 - `index.html?sample=news` shows four sample stories from `tools/sample-news/`.
