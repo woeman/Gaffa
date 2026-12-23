@@ -35,9 +35,13 @@ function leadMatch(again) {
   const all = S.teams.map(t => [t, nextFor(t)]).filter(x => x[1]); if (!all.length) return h('p', {}, S.teams.length ? 'The fixtures in this prototype stop in early January. The real app keeps them up to date.' : 'No teams picked yet.');
   const [t, f] = all[0], two = S.teams.includes(f[1]) && S.teams.includes(f[2]), last = lastFor(t);
   return [h('p', { class: 'kick' }, 'Next up, ' + F.leagues[club(t)[1]]), h('div', { class: 'match' }, sideRow(f[1]), sideRow(f[2])), h('p', { class: 'when' }, when(f[0])), h('p', { class: 'small soft' }, [ukTime(f[0]), two && 'Two of yours, so good luck'].filter(Boolean).join('. ') + '.'),
-    last && h('p', { style: { 'margin-top': '10px' } }, h('b', {}, 'Last league game: '), resultText(last, again), '.')];
+    h('div', { class: 'row' }, link(S.teams.length > 1 ? 'All ' + S.teams.length + ' of your teams' : 'Your teams', 'ball', 'football')), gafferOn(f),
+    last && h('p', { style: { 'margin-top': '16px' } }, h('b', {}, cname(t) + '\'s last league game: '), resultText(last, again), '.')];
 }
-function footballBlock() { const el = h('section', { class: 'block' }); const draw = () => into(el, ...[h('h2', { hidden: true }, 'Football'), leadMatch(draw), h('div', { class: 'row' }, link(S.teams.length > 1 ? 'All ' + S.teams.length + ' of your teams' : 'Your teams', 'ball', 'football'))].flat(2)); draw(); return el; }
+// The strip about this fixture, if there is one, sits right under it.
+const matchStrip = f => f && has('comics') && STRIPS.find(s => s.match && s.match.includes(f[1]) && s.match.includes(f[2]) && (!s.auto || S.strip === 'yes'));
+function gafferOn(f) { const s = matchStrip(f); return s && h('button', { type: 'button', class: 'gaffer', onclick: () => sheet('The Gaffer', strip(s)) }, stripPeek(s), h('span', {}, h('b', {}, '“' + s.tease + '”'), h('span', {}, 'Open the strip'))); }
+function footballBlock() { const el = h('section', { class: 'block' }); const draw = () => into(el, ...[h('h2', { hidden: true }, 'Football'), leadMatch(draw)].flat(2)); draw(); return el; }
 function footballPage() {
   const list = h('div'), pickBox = h('div');
   const draw = () => into(list, ...(S.teams.length ? S.teams.map(t => { const n = nextFor(t), l = lastFor(t), ps = playedSince(t); return h('div', { class: 'teamrow' }, h('div', { class: 'hd' }, scarf(t), h('h3', {}, cname(t))), h('div', { class: 'fline' }, h('span', {}, 'Last'), h('span', {}, l ? [resultText(l, draw), h('br'), h('span', { class: 'small soft' }, shortDate(l[0]) + (ps ? '. They have played since, but this prototype has no live feed.' : ''))] : 'Not looked up'), h('span', {}, 'Next'), h('span', {}, n ? [cname(n[1]) + ' v ' + cname(n[2]), h('br'), h('b', {}, when(n[0])), h('br'), h('span', { class: 'small soft' }, ukTime(n[0]))] : 'Nothing further in this prototype'))); }) : [h('p', {}, 'You are not following anyone. Tick a team below.')]),
@@ -161,7 +165,7 @@ function comicsPage() {
   const added = h('div'); DB.all('comic').then(a => into(added, ...a.map(c => h('figure', { class: 'strip', style: { 'margin-bottom': '20px' } }, h('h3', {}, c.title), h('img', { src: c.url, alt: c.title, style: { width: '100%', display: 'block' } })))));
   return page('Comics', 'The Gaffer, his assistant Pip, and a whippet called Var.', added, STRIPS.filter(s => (!s.auto || S.strip === 'yes') && (!s.on || has(s.on))).map(s => h('div', { style: { 'margin-bottom': '24px' } }, h('p', { class: 'kick' }, s.date, s.auto && sample('Sample of a daily strip')), strip(s))), h('p', { class: 'note' }, 'These were drawn by hand for the prototype. In the real app a new one could be drawn from the day\'s page, and a person would say yes to it first. It would never joke about a sad story.'));
 }
-const comicBlock = () => { const s = STRIPS.find(x => !x.auto || S.strip === 'yes'); return h('section', { class: 'block' }, h('h2', {}, 'The Gaffer'), strip(s), h('div', { class: 'row' }, link('The comic shelf', 'strip', 'comics'))); };
+const comicBlock = () => { const top = S.teams.length && matchStrip(nextFor(S.teams.find(nextFor))), a = STRIPS.filter(x => x !== top && (!x.auto || S.strip === 'yes') && (!x.on || has(x.on))), s = top ? a[mod(dayNum(), a.length)] : a[0]; return h('section', { class: 'block' }, h('h2', {}, 'The Gaffer'), strip(s), h('div', { class: 'row' }, link('The comic shelf', 'strip', 'comics'))); };
 
 /* A note from the family */
 function noteBlock() {
@@ -202,10 +206,11 @@ function aboutPage() {
 function homePage() {
   const hr = now().getHours(), hi = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; const orb = mountOrb(surprise), L = lookNow();
   const lookLine = h('div', { class: 'lookline' }, h('span', {}, S.look ? 'You have kept ' + L.name + '.' : 'Today\'s look is ' + L.name + '.'), btn(S.look ? 'Change it each day' : 'Keep this one', null, () => { S.look = S.look ? null : L.id; save(); dress(); const y = scrollY; route(true); scrollTo(0, y); toast(S.look ? L.name + ' stays until you say otherwise.' : 'A new look each day again.'); }, 'quiet'));
-  return h('div', {}, h('header', { class: 'mast' }, h('h1', { class: 'word' }, 'Gaffa'), h('p', { class: 'date' }, now().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })), h('p', { class: 'hi' }, hi + (S.name ? ', ' + S.name : '') + '.'), h('div', { class: 'hero' }, h('div', { class: 'herotext' }, btn('Surprise me', null, orb.spin, 'main'), h('p', { class: 'small soft' }, 'Or flick the orb with your thumb.')), orb.el), lookLine),
-    builtBlock(), S.teams.length ? footballBlock() : null, has('insurance') ? insuranceBlock() : null,
+  return h('div', {}, h('header', { class: 'mast' }, h('h1', { class: 'word' }, 'Gaffa'), h('p', { class: 'date' }, hi + (S.name ? ', ' + S.name : '') + '. ', h('span', {}, now().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) + '.'))), S.teams.length ? footballBlock() : null,
+    h('section', { class: 'spin', 'aria-label': 'A surprise' }, h('div', { class: 'hero' }, h('div', { class: 'herotext' }, btn('Surprise me', null, orb.spin, 'main'), h('p', { class: 'small soft' }, 'Or flick the orb with your thumb.')), orb.el), lookLine),
+    builtBlock(), has('insurance') ? insuranceBlock() : null,
     deckBlock(), puzzleBlock(),
-    noteBlock(), briefBlock(), has('comics') ? comicBlock() : null, has('engineering') ? h('section', { class: 'block' }, dailyCard('eng'), h('div', { class: 'row', style: { 'margin-top': '10px' } }, link('Move 100 megawatts', 'bolt', 'engineering'))) : null,
+    S.note ? noteBlock() : null, briefBlock(), has('comics') ? comicBlock() : null, has('engineering') ? h('section', { class: 'block' }, dailyCard('eng'), h('div', { class: 'row', style: { 'margin-top': '10px' } }, link('Move 100 megawatts', 'bolt', 'engineering'))) : null,
     has('photos') || has('guitar') ? h('section', { class: 'block' }, has('photos') && goRow('cam', 'Make a postcard', 'Or a comic, from any photo', 'pictures'), has('guitar') && goRow('guitar', 'Riff of the week', RIFFS[mod(weekNum(), RIFFS.length)].name, 'guitar')) : null,
     has('work') ? plateBlock() : null, h('footer', { class: 'foot' }, h('p', { class: 'say' }, 'That\'s your lot for today.'), h('p', { class: 'soft' }, 'See you tomorrow.')));
 }

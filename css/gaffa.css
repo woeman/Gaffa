@@ -58,7 +58,8 @@ html[data-font=book]{--display:Georgia,'Source Serif 4',serif!important;--body:G
 section,.page>*{scroll-margin-top:84px}
 
 /* Masthead */
-.mast{padding:18px 0 0;position:relative}
+.mast{padding:14px 0 12px;position:relative}
+.mast+.block{border-top:0;padding-top:4px}[data-look=glass] .mast+.block{border:1px solid var(--line);padding-top:18px}
 .mast .word{font:var(--dw) clamp(4.1rem,25vw,7.4rem)/.86 var(--display);letter-spacing:-.055em;margin-left:-.05em;overflow-wrap:normal}
 .mast .date{font:500 .95rem/1.3 var(--label);color:var(--ink2)}
 [data-look=ink] .mast .word{letter-spacing:-.07em}
@@ -119,11 +120,11 @@ section,.page>*{scroll-margin-top:84px}
 .fline>span:nth-child(odd){color:var(--ink2);font:600 .88rem/1.6 var(--label)}
 
 /* Orb. The plate, the sphere and the thumb area share one centre. */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:-12px}
+.spin{padding-bottom:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .herotext{display:grid;gap:10px;justify-items:start;position:relative;z-index:1}
 .hero .fig{margin:0 -2px 0 0}
 .herotext .btn{white-space:nowrap;padding-inline:13px}
-.hi{font:var(--dw) 1.4rem/1.15 var(--display);letter-spacing:var(--dt);margin-top:5px;position:relative;z-index:1}
 .mast .word,.mast .date,.lookline{position:relative;z-index:1}
 html[data-size=largest] .hero{grid-template-columns:1fr;justify-items:center;margin-top:12px}html[data-size=largest] .herotext{justify-items:stretch;width:100%;text-align:center}
 .fig{position:relative;width:min(52vw,250px);aspect-ratio:1;--scale:1.3;--oy:50%}
@@ -325,3 +326,6 @@ dialog::backdrop{background:rgba(8,8,8,.62)}
 summary.btn{list-style:none;cursor:pointer}
 .page.game>h1{font-size:1.5rem;margin:12px 0 6px}
 .one{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center}.one .ic svg{width:64px;height:64px;color:var(--accent)}.one .say{margin-bottom:4px}
+.gaffer{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:center;width:100%;margin-top:16px;padding:0;border:1px solid #1d1a16;background:#fbf5e6;color:#1d1a16;text-align:left}
+.gaffer .peek svg{display:block;width:86px;height:86px}.gaffer b{display:block;font:700 1.1rem/1.25 var(--label)}.gaffer span span{font-size:.86rem;text-decoration:underline;text-underline-offset:3px}
+html[data-size=largest] .mast .word{font-size:min(4.1rem,19vw)}html[data-size=large] .mast .word{font-size:min(4.1rem,22vw)}
