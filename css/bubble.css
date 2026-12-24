@@ -34,3 +34,6 @@
 .bstages{display:grid;gap:8px;margin:12px 0}
 .bwords dl{margin:6px 0 0}.bwords dt{padding-top:12px;border-top:1px solid var(--line);font:600 1.08rem/1.3 var(--label)}.bwords dt:first-child{border-top:0}.bwords dt small{font-weight:500;color:var(--ink2)}.bwords dd{margin:3px 0 12px;line-height:1.45}
 html[data-size=largest] .bdials button{grid-column:span 3}html[data-size=largest] .bdials button:last-child{grid-column:1/-1}
+
+/* "To the first", on the last card of any deck, may take two lines on a small phone rather than be cut off. */
+.pager .btn:last-child{white-space:normal;line-height:1.15}
