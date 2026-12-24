@@ -1,0 +1,120 @@
+# The Allotment's themes, one to a line: the path; the clue; words that fit it.
+# The path runs from one side of the plot to the other and names the theme (6 to 12 letters, spaces allowed).
+# Give eight or more words of 4 to 9 letters. tools/make-allotments.mjs picks the ones that fill the plot exactly.
+In the shed; Down the end of the garden; hammer, spanner, chisel, mower, rake, ladder, pliers, spade, sander, bucket, trowel
+Full English; It sets you up for the day; bacon, sausage, eggs, toast, beans, tomato, mushroom, marmalade, kippers
+Brass band; Blow by blow; cornet, trumpet, trombone, tuba, bugle, horn, euphonium, drum, cymbal
+On the boil; Whistle when it's ready; kettle, teapot, strainer, saucer, spoon, milk, sugar, biscuit, cosy
+Woodwork; Going with the grain; plane, chisel, dowel, mitre, veneer, dovetail, lathe, sander, clamp, mallet
+Night sky; Look up after dark; comet, planet, stars, moon, galaxy, meteor, eclipse, nebula, satellite
+Power station; Keeping the lights on; turbine, boiler, coal, steam, cable, switch, furnace, rotor
+Circuits; Go with the flow; resistor, diode, switch, battery, relay, fuse, wire, solder, coil, earth
+By the sea; Sand in the sandwiches; bucket, spade, shell, towel, deckchair, pier, gull, wave, crab, donkey
+Fish and chips; Wrapped up on a Friday; vinegar, salt, batter, haddock, plaice, peas, scampi
+Rock pool; Lift the weed and look; crab, limpet, anemone, shrimp, starfish, mussel, goby, seaweed, urchin
+Weather map; Outlook changeable; front, rain, isobar, pressure, cloud, wind, storm, breeze, shower
+Orchestra; Waiting for the baton; violin, cello, oboe, flute, bassoon, harp, timpani, viola, piccolo, clarinet
+Card table; You have to deal with it; whist, bridge, rummy, poker, trump, dealer, shuffle, hearts, spades, clubs
+Chessboard; Think two moves ahead; king, queen, bishop, knight, rook, pawn, castle, check, gambit, stalemate
+Railway; Mind the gap; signal, platform, ticket, guard, station, tunnel, engine, whistle, sleeper, points
+Steam train; All coal and whistle; boiler, piston, tender, funnel, coal, driver, whistle, firebox, valve
+Shipyard; Built on a slope; rivet, keel, crane, hull, welder, launch, anchor, slipway, propeller, deck
+Harbour; Tied up for the night; tugboat, ferry, wharf, buoy, crane, yacht, anchor, dredger, pilot, jetty
+Lighthouse; Warning, rocks ahead; lamp, keeper, stairs, foghorn, tower, lens, rocks, beacon, signal
+Under canvas; A night on the hard ground; tent, pegs, torch, stove, mallet, lantern, rucksack, billy
+Bushwalk; Leave only footprints; track, compass, boots, creek, lookout, canteen, ridge, gumtree, snake, swag
+Gum trees; Home for a koala; karri, jarrah, ironbark, mallee, bloodwood, blackbutt, wandoo
+Aussie birds; They wake you at five; magpie, galah, lorikeet, currawong, cockatoo, brolga, bowerbird, rosella
+Marsupials; Pockets come as standard; wombat, koala, wallaby, quokka, possum, bilby, numbat, bandicoot, kangaroo, potoroo
+In the garden; Best seen from a deckchair; roses, lawn, hedge, trellis, compost, pond, shrub, border, patio, seeds
+Vegetables; Five a day starts here; carrot, onion, cabbage, leek, parsnip, turnip, potato, celery, beetroot, marrow, spinach
+Fruit bowl; It ripens while you watch; apple, banana, orange, grapes, mango, pear, plum, peach, apricot, cherry, kiwi
+Herb garden; A pinch of this; basil, thyme, sage, parsley, mint, rosemary, oregano, chives, dill, coriander
+Spice rack; A little goes a long way; cumin, paprika, ginger, nutmeg, turmeric, cloves, saffron, cinnamon, cardamom, pepper
+Cheeseboard; Room for a little more; brie, cheddar, stilton, edam, gouda, feta, camembert, gruyere, crackers
+At the bakery; Up before the birds; loaf, scone, crumpet, bagel, muffin, doughnut, pastry, croissant
+Pudding; Save some space; trifle, crumble, custard, sponge, pavlova, treacle, jelly, sundae, meringue, tart
+Sunday roast; Loosen your belt; gravy, beef, lamb, potatoes, carrots, stuffing, crackling, mustard, peas
+Barbecue; Mind your eyebrows; tongs, sausage, burger, charcoal, smoke, onion, skewer, marinade, apron, chops
+Italian food; Bring a big appetite; pasta, risotto, pizza, gnocchi, lasagne, polenta, pesto, ravioli, gelato, tiramisu
+Cup of coffee; Do not speak to me until; latte, mocha, espresso, beans, foam, grinder, sugar, barista, froth
+In the pub; Your round, I believe; darts, lager, bitter, stout, crisps, landlord, quiz, pint, barmaid, cider
+Hats off; Heads you win; bowler, beret, trilby, bonnet, boater, fedora, helmet, turban, akubra, panama
+Knitwear; Somebody's nan made that; jumper, cardigan, scarf, mittens, beanie, socks, needles, wool, purl, stitch
+Sewing box; It never has the right button; thread, needle, thimble, bobbin, button, scissors, pins, ribbon, zipper, elastic
+In the kitchen; Too many cooks; saucepan, whisk, ladle, grater, colander, spatula, oven, sieve, toaster
+Breakfast; First things first; porridge, cereal, toast, muesli, yoghurt, honey, crumpet, omelette, juice, kipper
+On the road; Are we nearly there; lorry, coach, tractor, taxi, scooter, caravan, tanker, hatchback, truck, moped
+The engine; What was that noise; piston, radiator, battery, sparkplug, sump, gasket, filter, dynamo, clutch
+Bicycle; It's downhill from here; saddle, pedal, chain, brake, spokes, wheel, helmet, gears, pump, handlebar
+Up in the air; Seat backs upright; pilot, runway, cabin, wings, cockpit, ticket, tail, propeller
+On holiday; Out of office; suitcase, passport, hotel, beach, postcard, camera, sunscreen, flight, souvenir
+Bridges; Getting over it; arch, truss, girder, cable, pylon, viaduct, span, deck
+Building site; Hard hats must be worn; crane, digger, cement, scaffold, bricks, girder, hoarding, mortar, trench, rubble
+The castle; Pull up the drawbridge; moat, turret, dungeon, keep, tower, throne, banquet, rampart, armour
+Knights; Dressed for a fight; lance, shield, armour, squire, joust, visor, sword, charger, gauntlet, banner
+Pirates; Walk this way; parrot, treasure, cutlass, plank, galleon, eyepatch, doubloon, mutiny, hook, anchor
+Vikings; They came in long boats; longship, helmet, shield, raider, saga, runes, fjord, horn, axeman
+Ancient Rome; When in it; senator, toga, legion, forum, gladiator, emperor, chariot, aqueduct, mosaic, villa
+Ancient Egypt; That's a wrap; mummy, pharaoh, sphinx, scarab, pyramid, papyrus, tomb, obelisk, desert, delta
+Greek myths; It's all a bit much on that mountain; titan, medusa, hydra, cyclops, minotaur, pegasus, hermes, apollo, zeus, athena
+Philosophy; Think about it; logic, ethics, reason, truth, virtue, plato, paradox, socrates, stoic, beauty
+Economics; There is no free lunch; supply, demand, market, price, inflation, trade, budget, wages, scarcity, growth
+Bank notes; Hold on to these; coins, wallet, cheque, vault, teller, savings, loan, purse, change, interest
+Insurance; Read the small print; policy, premium, claim, broker, excess, cover, risk, assessor, renewal, flood
+Fire drill; Leave by the nearest exit; alarm, hose, sprinkler, ladder, engine, smoke, hydrant, helmet, bucket, siren
+Office life; Another one that could have been an email; stapler, printer, meeting, desk, memo, agenda, kettle, folder, lanyard, coffee
+Post office; Signed for, sealed, delivered; stamp, parcel, envelope, letter, postcard, scales, queue, string, address, courier
+Library; Shhh; shelves, novel, atlas, borrow, silence, fiction, catalogue, thesaurus, author, stamp
+Bookshelf; Spines on show; novel, atlas, thriller, poetry, diary, cookbook, memoir, almanac, annual
+Crime novel; It was the butler; clue, alibi, suspect, motive, detective, victim, weapon, inspector, poison, twist
+At the theatre; Curtain up; stage, actor, script, matinee, props, spotlight, prompter, costume, encore, balcony
+Film night; Lights, camera; popcorn, comedy, western, thriller, sequel, screen, trailer, director, credits, usher
+Dance floor; Mind my toes; tango, waltz, foxtrot, rumba, quickstep, salsa, jive, polka, samba, ballet
+Jazz club; A late one; saxophone, bass, trumpet, swing, piano, improvise, brushes, cymbal, blues, quartet
+Guitars; Six strings attached; strings, frets, chord, capo, pickup, amplifier, bridge, acoustic, pluck, riff
+In the choir; Many voices; soprano, alto, tenor, bass, anthem, hymn, carol, descant, conductor, chorus
+Painting; It's only drying; easel, canvas, palette, brush, portrait, landscape, gallery, sketch, gouache, frame
+Colours; Every shade; purple, orange, crimson, turquoise, violet, indigo, scarlet, maroon, olive, magenta, amber
+Jewel box; They catch the light; ruby, emerald, sapphire, opal, pearl, topaz, garnet, diamond, amethyst, jade
+Metals; Solid stuff; copper, silver, iron, nickel, titanium, zinc, gold, platinum, lead, aluminium, bronze
+Chemistry; Something is bubbling; atom, flask, molecule, beaker, burner, acid, crystal, element, catalyst, bond
+Human body; You've had it all your life; elbow, knee, shoulder, ankle, spine, liver, stomach, wrist, heart, kidney
+Farmyard; Shut the gate; tractor, piglet, chicken, hayloft, cattle, barn, goose, donkey, trough, lambs, silo
+Big cats; Best kept at a distance; tiger, lion, leopard, cheetah, jaguar, panther, puma, lynx, ocelot, cougar
+Dog show; All on best behaviour; poodle, beagle, collie, spaniel, whippet, terrier, corgi, labrador, bulldog, boxer, kelpie
+Horses; A stable lot; saddle, bridle, stirrup, mare, stallion, gallop, paddock, hooves, mane, farrier, canter
+Bee keeping; A sweet hobby; hive, honey, swarm, queen, nectar, drone, smoker, pollen, veil, comb, clover
+Insects; Six legs apiece; beetle, wasp, cricket, mantis, butterfly, moth, termite, ladybird, dragonfly, gnat
+Under the sea; Hold your breath; dolphin, whale, octopus, squid, coral, shark, seahorse, turtle, jellyfish, kelp
+Dinosaurs; They had a good run; fossil, jurassic, stegosaur, raptor, claws, extinct, tail, horns, skeleton, eggs
+Mountains; Because it's there; summit, glacier, ridge, avalanche, valley, slope, climber, peak
+Volcano; It may go off; lava, crater, magma, eruption, vent, pumice, cinder, basalt, molten
+Earthquake; Not on solid ground; fault, tremor, plate, epicentre, tsunami, richter, shock, crust
+Deserts; Not a drop; camel, dune, cactus, oasis, mirage, nomad, sandstorm, scorpion, lizard, heat
+World rivers; They all end up at sea; danube, amazon, thames, ganges, nile, volga, mekong, rhine, murray, zambezi, seine
+Capitals; A seat of government; london, canberra, tokyo, paris, ottawa, lisbon, madrid, vienna, nairobi, cairo, seoul
+Cricket match; Five days and no result; wicket, bowler, umpire, innings, over, crease, googly, batsman, bails, slips
+Tennis court; New balls, please; racket, serve, volley, deuce, umpire, baseline, rally, smash, love
+At the match; Ninety minutes, plus stoppages; whistle, corner, penalty, terrace, scarf, striker, offside, pitch, referee
+Olympic Games; Every four years; javelin, hurdles, marathon, medal, discus, rowing, torch, podium, relay, archery
+Swimming; Everybody in; goggles, lanes, diving, towel, butterfly, lifeguard, length, float, crawl
+Fishing trip; You should have seen the size of it; tackle, bait, float, river, reel, waders, trout, salmon, hook, ripple
+Birthday; Another one already; cake, candles, present, balloon, party, wrapping, card, ribbon, wishes, surprise
+Christmas Day; Is it too early to open them; turkey, stocking, holly, carols, cracker, tinsel, sprouts, reindeer, pudding, bauble
+High summer; Slip, slop, slap; sunburn, sandals, beach, cicada, barbecue, mango, thongs, esky, surf
+Antique shop; It was in the attic for years; clock, vase, bureau, teapot, mirror, lamp, dresser, bargain, silver
+Clockwork; About time; spring, pendulum, dial, winder, hands, chime, tick, cuckoo
+Time flies; Where did it go; minute, second, hour, decade, century, week, month, fortnight, moment, year
+Shapes; Someone's cutting corners; circle, square, triangle, hexagon, pentagon, oval, cube, sphere, cylinder, cone, prism
+Measures; How long is a piece of string; metre, gallon, ounce, furlong, pint, litre, fathom, inch, mile, kilogram, acre
+Punctuation; Know when to stop; comma, colon, hyphen, dash, bracket, slash, quote
+Newspaper; Tomorrow's chip wrapping; headline, crossword, editor, column, reporter, cartoon, obituary, weather, page, letters
+On the radio; Stay tuned; aerial, static, tuner, presenter, bulletin, music, dial, volume, jingle
+Computers; Try turning it off and on; keyboard, mouse, screen, printer, software, monitor, cursor, laptop, server, disk
+Laundry day; Lost, one sock; washing, pegs, basket, ironing, soap, dryer, starch, socks, fold
+Living room; Feet up; sofa, cushion, armchair, carpet, lamp, curtains, fireplace, bookcase, telly
+Bathroom; Someone's been in there for an hour; towel, basin, mirror, shower, soap, sponge, razor, shampoo, taps, flannel
+On the roof; Bring a head for heights; chimney, gutter, tiles, slate, aerial, solar, skylight, pigeon, flashing, thatch
+Tree house; Climb up and pull up the rope; ladder, branches, trunk, leaves, secret, rope, planks, hideout, bark, acorn
+Woodland; If you go down today; acorn, squirrel, badger, bluebell, fern, toadstool, hedgehog, path

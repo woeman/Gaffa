@@ -179,29 +179,6 @@ dialog::backdrop{background:rgba(8,8,8,.62)}
 .keys .k2{flex:1.9 1 0;max-width:5rem;font-size:min(.86rem,16px);letter-spacing:-.01em;overflow-wrap:normal;word-break:normal;text-transform:none}
 .keys .a{background:#2c6b38;color:#fff;box-shadow:inset 0 -6px 0 -1px #fff}.keys .b{background:#f1c04b;color:#221a05}.keys .c{opacity:.42}
 
-/* Number grids */
-.sud{display:grid;border:3px solid var(--ink);margin:14px auto;background:var(--solid);width:100%;max-width:30rem}
-.sud button{aspect-ratio:1;border:0;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);background:none;padding:0;font:600 clamp(20px,1.3rem,30px)/1 var(--label);color:var(--link);min-height:0}
-.sud .g{color:var(--ink);font-weight:700}
-.sud .rb{border-right:3px solid var(--ink)}.sud .bb{border-bottom:3px solid var(--ink)}.sud .rr{border-right:0}.sud .lr{border-bottom:0}
-.sud .same{background:var(--same)}.sud .sel{background:var(--pick);box-shadow:inset 0 0 0 3px var(--accent)}
-.sud .bad{text-decoration:underline wavy var(--accent) 2px;text-underline-offset:4px}
-.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:30rem;margin:12px auto 0}
-.pad button{min-height:58px;border:1.5px solid var(--line2);background:var(--solid);font:700 1.4rem/1 var(--label);border-radius:min(var(--r),12px);padding:0}
-.pad .rub{font-size:.95rem}
-.kak{display:grid;gap:3px;background:var(--ink);border:3px solid var(--ink);margin:14px auto;width:100%;max-width:27rem}
-[data-look=archive] .kak,[data-look=glass] .kak{background:#000;border-color:var(--line2)}
-.kak>*{aspect-ratio:1;border:0;padding:0;position:relative}
-.kak button{background:var(--solid);font:700 clamp(22px,1.5rem,34px)/1 var(--label);color:var(--ink)}
-.kak .blk{background:#3a332b;color:#fff}
-[data-look=swiss] .kak .blk{background:#262a28}[data-look=archive] .kak .blk{background:#3a3126}[data-look=glass] .kak .blk{background:#0a2a30}
-.kak .blk.cl{background:linear-gradient(to top right,#3a332b calc(50% - 1px),#c9bda8 50%,#3a332b calc(50% + 1px))}
-[data-look=swiss] .kak .blk.cl{background:linear-gradient(to top right,#262a28 calc(50% - 1px),#bbb 50%,#262a28 calc(50% + 1px))}[data-look=glass] .kak .blk.cl{background:linear-gradient(to top right,#0a2a30 calc(50% - 1px),#8cc 50%,#0a2a30 calc(50% + 1px))}
-.kak .blk b{position:absolute;font:700 clamp(15px,.92rem,22px)/1 var(--label)}
-.kak .ac{right:7%;top:9%}.kak .dn{left:7%;bottom:9%}
-.kak .sel{background:var(--pick);background:color-mix(in srgb,var(--accent) 34%,var(--solid));box-shadow:inset 0 0 0 3px var(--accent)}
-.kak .bad{text-decoration:underline wavy var(--accent) 3px}
-
 /* The deep */
 .deep{position:relative;margin:14px -20px 0;padding:26px 20px 30px;color:#eaf6f2;transition:background-color 1.2s;background:#1f6f78;overflow:hidden}
 .deep .q{color:#fff;margin-top:0}

@@ -4,6 +4,7 @@
 'use strict';
 const SHELL = 'gaffa-app', EXTRA = 'gaffa-extra', ROOT = self.registration.scope, HOME = ROOT;
 const WAIT = 4000;
+const DATA = ['data/deep.json', 'data/words.json'].map(f => ROOT + f); // the word games and The Deep fetch these when they open
 const again = (url, o) => fetch(url, { cache: 'no-cache', ...o }); // ask the server, not the browser's ten-minute copy
 const ours = html => [...new Set([...html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+|manifest\.webmanifest)"/g)].map(m => new URL(m[1], ROOT).href))];
 
@@ -11,9 +12,9 @@ const ours = html => [...new Set([...html.matchAll(/(?:src|href)="((?:js|css|ico
 async function keep(res) {
   const html = await res.clone().text(), want = ours(html); if (!want.some(u => u.includes('/js/app.js'))) return;
   const c = await caches.open(SHELL);
-  await Promise.all([...want, ROOT + 'data/deep.json'].map(async u => { if (await c.match(u)) return; const r = await again(u); if (!r.ok) throw new Error(u); await c.put(u, r); }));
+  await Promise.all([...want, ...DATA].map(async u => { if (await c.match(u)) return; const r = await again(u); if (!r.ok) throw new Error(u); await c.put(u, r); }));
   await c.put(HOME, res);
-  for (const k of await c.keys()) if (k.url !== HOME && !k.url.endsWith('/data/deep.json') && !want.includes(k.url)) await c.delete(k);
+  for (const k of await c.keys()) if (k.url !== HOME && !DATA.includes(k.url) && !want.includes(k.url)) await c.delete(k);
 }
 const slow = ms => new Promise(r => setTimeout(r, ms));
 async function page(e) {
