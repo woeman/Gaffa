@@ -3,7 +3,7 @@
 const TABS = [['home', 'Orb', 'spark'], ['news', 'News', 'news'], ['insurance', 'Insurance', 'brolly'], ['puzzles', 'Play', 'sudoku'], ['more', 'More', 'more']];
 const tabs = () => TABS.filter(t => t[0] !== 'insurance' || has('insurance'));
 // Where each page belongs, so the bar still shows where you are. Anything not listed is under More.
-const UNDER = { story: 'news', brief: 'news', chart: 'news', losses: 'insurance', slips: 'insurance', ledger: 'insurance', risk: 'insurance', 'insurance-five': 'insurance', 'trade-word': 'insurance', five: 'puzzles', sudoku: 'puzzles', kakuro: 'puzzles', quiz: 'puzzles', capitals: 'puzzles', deep: 'puzzles', cards: 'puzzles' };
+const UNDER = { story: 'news', brief: 'news', bubble: 'news', chart: 'news', losses: 'insurance', slips: 'insurance', ledger: 'insurance', risk: 'insurance', 'insurance-five': 'insurance', 'trade-word': 'insurance', five: 'puzzles', sudoku: 'puzzles', kakuro: 'puzzles', quiz: 'puzzles', capitals: 'puzzles', deep: 'puzzles', cards: 'puzzles' };
 const here = () => { const p = location.hash.slice(1).split('/')[0]; return Object.hasOwn(PAGES, p) ? p : 'home'; };
 const tabOf = p => { const t = TABS.some(x => x[0] === p) ? p : UNDER[p] || 'more'; return tabs().some(x => x[0] === t) ? t : 'more'; };
 
