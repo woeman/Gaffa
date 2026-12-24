@@ -289,10 +289,11 @@ summary.btn{list-style:none;cursor:pointer}
 .story h2{font-size:1.5rem;line-height:1.14;margin-bottom:8px}.story .kick span{color:var(--ink2);font-weight:500;letter-spacing:0;text-transform:none}.story h3{font-size:1.36rem;line-height:1.18;margin-bottom:7px}
 .story h2 a,.story h3 a{color:inherit;text-decoration:none}
 .lead1 .sum{font-size:1.02rem;line-height:1.45;color:var(--ink2)}.why{margin-top:12px;font-size:1.08rem;font-weight:700}[data-look=glass] .why{font-weight:600}
-.lensbox{margin-top:20px;padding-left:16px;border-left:2px solid var(--accent)}.lensin .by{margin:0 0 10px}.lensin h4,.lensfold h4{margin:0;font:var(--dw) 1.2rem/1.25 var(--display);letter-spacing:var(--dt)}.lensin>h4{margin-bottom:4px}.lensin>p:not([class]){color:var(--ink)}.lensin>p+.by{margin-top:8px}
-.view{border-top:1px solid var(--line)}.view .fold,.lensfold>.fold{display:flex;align-items:center;min-height:52px;padding:6px 38px 6px 0}.view .fold::after,.lensfold>.fold::after{top:50%;transform:translateY(-50%)}.view h4{font-size:1.1rem}.view p{padding:0 0 16px;line-height:1.55}
-.lensin>.view:first-of-type{margin-top:12px}.lensbox .chips{gap:8px;margin:2px 0 18px}.lensbox .chip{min-height:46px;padding:6px 14px;font-size:.92rem}
-.lensfold{position:relative;z-index:1;clear:both;margin-top:12px;border-top:1px solid var(--line)}.lensfold .lensbox{margin-top:8px;margin-bottom:8px}.next1 .lensfold{margin-bottom:-14px}.read .lensfold{margin-top:26px;border-bottom:1px solid var(--line)}
+.lensbox{margin-top:26px;padding-left:16px;border-left:3px solid var(--accent)}.lensbox .kick{margin:0}.lensin h3{margin:2px 0 0;font:var(--dw) 1.6rem/1.2 var(--display);letter-spacing:var(--dt)}.lensin .by{margin:4px 0 12px}.lensin .sum{margin:0;font-size:1.08rem;line-height:1.5;color:var(--ink)}.lensin h4,.lensfold>.fold h4{margin:0;font:var(--dw) 1.15rem/1.3 var(--display);letter-spacing:var(--dt)}.lensin h4{margin-top:18px}.lensin>p:not([class]){margin-top:3px;color:var(--ink);line-height:1.55}.lensin>p+.by{margin-top:8px}
+.pick{display:block;margin-top:20px}.pick span{display:block;margin-bottom:6px;font:600 .95rem/1.3 var(--label)}.pick select{width:100%;min-height:56px;padding:8px 44px 8px 14px;border:2px solid var(--line2);border-radius:min(var(--r),12px);font:600 1.02rem/1.2 var(--body);color:var(--ink);-webkit-appearance:none;appearance:none;background:linear-gradient(45deg,transparent 50%,var(--accent) 50%) right 24px center/9px 9px no-repeat,linear-gradient(-45deg,transparent 50%,var(--accent) 50%) right 15px center/9px 9px no-repeat,var(--solid)}.pick option{color:#111;background:#fff}
+.view{border-top:1px solid var(--line)}.sum+.view{margin-top:14px}.lensin .view h4{margin:0}.view p{padding:0 0 16px;line-height:1.55}.lensin .misses{margin:0;padding-top:14px;border-top:1px solid var(--line);line-height:1.5}
+.view .fold,.lensfold>.fold{display:flex;align-items:center;min-height:52px;padding:6px 38px 6px 0}.view .fold::after,.lensfold>.fold::after{top:50%;transform:translateY(-50%)}
+.lensfold{position:relative;z-index:1;clear:both;margin-top:12px;border-top:1px solid var(--line)}.lensfold .lensbox{margin-top:8px;margin-bottom:8px}.next1 .lensfold{margin-bottom:-14px}.pic{margin:0 0 16px}.pic .plate{margin:0}.read .pic .by{margin:7px 0 0}
 .by{margin-top:12px;font:500 .84rem/1.45 var(--label);color:var(--ink2)}.by.fine{padding:14px 0 18px;margin:0;border-top:1px solid var(--line)}
 .plate{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin:0 0 18px;border-radius:min(var(--r),14px);background:#f3ead6;outline:1px solid var(--plateline);outline-offset:-7px;border:0}
 :root{--plateline:transparent;--bad:#a02a15}[data-look=archive]{--bad:#f2a58d}[data-look=glass]{--bad:#ffb8a6;--yr:7.3rem}html[data-size=large]{--yr:6.6rem}[data-look=swiss]{--bad:#b32e0e}
@@ -378,3 +379,9 @@ html[data-size=large] .pager svg{display:none}html[data-size=large] .pager .btn{
 .under{margin-top:14px}.week{border-top:1px solid var(--line);padding-top:10px}
 .page>.block:first-child{border-top:0;padding-top:4px}
 [data-look=archive] .keys .k2{font-size:min(.76rem,14px);letter-spacing:-.05em}
+
+/* The daily comic: the words sit in the picture's empty top quarter (22% of its height, which is 18.9% of its width), and push the paper up when they need more room */
+.daily{padding:0;background:#f7eddc;overflow:hidden}.daily h2{margin:0;padding:12px 14px 4px;font:700 1.25rem/1.2 var(--label);letter-spacing:0;color:#1d1a16}
+.daily .pane{margin:0}.daily .pane img{margin-top:-18.9%;border:0;-webkit-mask-image:linear-gradient(transparent,#000 10%);mask-image:linear-gradient(transparent,#000 10%)}
+.daily .words{position:relative;z-index:1;display:grid;align-items:center;margin:0;color:#1d1a16}.daily .words::before{content:'';grid-area:1/1;padding-top:18.9%}.daily .words span{grid-area:1/1;padding:7px 14px;font:700 1.14rem/1.24 var(--display);letter-spacing:0;text-wrap:balance}
+.daily .by{margin:0;padding:8px 14px 12px;color:#4d443a}
