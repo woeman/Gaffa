@@ -24,6 +24,7 @@ A phone-sized morning app. It opens on a big orb with the day's headline under i
 - Pictures whose names start with a date were drawn by AI for that day. The rest are old engravings from The Cedent. The page credits each kind.
 - Everything fetched is shown as plain text. Links must be https. Pictures come only from Lull's `data/daily/art/`.
 - The page always says which day the stories are from. If they cannot be reached it shows the last copy saved on the phone, and failing that the hand-written items.
+- `js/bubble.js` is Bubble Gauge, a daily look at whether AI is in a bubble, on a News card and a page of its own. It reads `bubble.json` from the same place, and Lull's `docs/bubble-gauge.md` has the rules. `js/bubble-art.js` and `css/bubble-art.css` are copies of Lull's. `index.html?bubble=test#bubble` shows a saved day.
 - `index.html?sample=news` shows four sample stories, one with all eight lenses, and a comic from `tools/sample-news/`.
 - The Japan, Korea and insurance items in `js/data-daily.js` and `js/data-insurance.js` were looked up by hand on 23 December 2026, like the football, and do not update.
 
