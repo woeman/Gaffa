@@ -1,6 +1,6 @@
 # Gaffa
 
-A phone-sized morning app. It opens on a big orb with the day's headline under it. A bar along the bottom leads to the news, insurance, things to play, and everything else: comics, pictures, a guitar riff, a radio and a little football.
+A phone-sized morning app. It opens on a big orb with the day's headline under it. A bar along the bottom leads to the news, insurance, things to play, and everything else: comics, pictures, a guitar riff and a radio.
 
 - `index.html` is the page. There is no build step. When a file in `js/` or `css/` changes, raise the `?v=` numbers in it together, so phones never mix old and new files.
 - `js/` holds the code and the hand-written data, `css/` the four looks, `art/` the pictures, `guitar/` the sounds.
@@ -27,7 +27,7 @@ A phone-sized morning app. It opens on a big orb with the day's headline under i
 - `js/bubble.js` is Bubble Gauge, a daily look at whether AI is in a bubble, on a News card and a page of its own. It reads `bubble.json` from the same place, and Lull's `docs/bubble-gauge.md` has the rules. `js/bubble-art.js` and `css/bubble-art.css` are copies of Lull's. `index.html?bubble=test#bubble` shows a saved day.
 - The chart of the day is `js/daychart.js`. It reads `chart-of-the-day.json`, which Lull makes each morning from public figures (`docs/daily-charts.md` there), and shows the day's chart with one surprising true thing about it: last but one on the News page, and on its own page from More and the Menu. `js/chart.js` and `css/chart.css` do the drawing and are copies of Lull's `chart-draw.js` and `chart-draw.css`, so change them there first. The figures and the sentence are never written by AI.
 - `index.html?sample=news` shows four sample stories, one with all eight lenses, and a comic from `tools/sample-news/`.
-- The Japan, Korea and insurance items in `js/data-daily.js` and `js/data-insurance.js` were looked up by hand on 23 December 2026, like the football, and do not update.
+- The Japan, Korea and insurance items in `js/data-daily.js` and `js/data-insurance.js` were looked up by hand on 23 December 2026 and do not update.
 
 ## Installing it as an app
 

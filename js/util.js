@@ -38,18 +38,19 @@ const INTERESTS = {
   markets: ['Markets', 'Market news and a few numbers'],
   comics: ['Comics', 'The Gaffer, plus any that are added'],
   photos: ['Pictures', 'Turn a photo into a postcard or a comic'],
-  guitar: ['Guitar', 'One small riff a week'],
-  football: ['Football', 'Your teams and their results']
+  guitar: ['Guitar', 'One small riff a week']
 };
 const KEY = 'gaffa-v1';
-const DEFAULTS = { done: false, name: '', teams: ['LIV', 'NEW', 'HUL', 'WRE'], picks: Object.keys(INTERESTS), known: null, likes: [], orbSeen: [], orbDay: {}, own: [], ownTeams: [], look: null, size: 'normal', font: 'look', spoil: false, note: '', comment: '', plate: {}, days: [], week: {}, more: {}, games: {}, };
+const DEFAULTS = { done: false, name: '', picks: Object.keys(INTERESTS), known: null, likes: [], orbSeen: [], orbDay: {}, own: [], look: null, size: 'normal', font: 'look', note: '', comment: '', plate: {}, days: [], week: {}, more: {}, games: {}, };
 let S = structuredClone(DEFAULTS);
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 // An interest added after someone set up their page starts switched on, once. After that their choice stands.
-for (const k of Object.keys(INTERESTS)) if (!(S.known || Object.keys(INTERESTS).filter(x => x !== 'insurance' && x !== 'football' && x !== 'books')).includes(k) && !S.picks.includes(k)) S.picks[k === 'football' ? 'push' : 'unshift'](k);
+for (const k of Object.keys(INTERESTS)) if (!(S.known || Object.keys(INTERESTS).filter(x => x !== 'insurance' && x !== 'books')).includes(k) && !S.picks.includes(k)) S.picks.unshift(k);
 S.known = Object.keys(INTERESTS);
 // Boards left over from Sudoku and Kakuro, which have gone. Their points and the run stay.
 for (const k of ['sud6', 'sud9', 'kak']) delete S.games.shelf?.[k]; delete S.games.sudN;
+// The teams and scores setting of a page that has gone.
+S.picks = S.picks.filter(k => Object.hasOwn(INTERESTS, k)); for (const k of ['teams', 'ownTeams', 'spoil']) delete S[k];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 const has = k => S.picks.includes(k);
 
@@ -91,7 +92,6 @@ const ICON = {
   chart: svg('<path d="M3.5 3v17.5H21M6.5 16l4-5.5 3.5 3L20 6"/><circle cx="20" cy="6" r="1.6"/>', 1.4),
   globe: svg('<circle cx="12" cy="10.5" r="7.5"/><path d="M4.5 10.5h15M12 3c-3.5 4-3.5 11 0 15M12 3c3.5 4 3.5 11 0 15M8 21.5h8M12 18v3.5"/>', 1.2),
   deep: svg('<path d="M3 5c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M3 12s3.5-4 9-4 9 4 9 4-3.5 4.5-9 4.5S3 12 3 12z"/><circle cx="12" cy="12.2" r="2.5"/><path d="M12 10.5v3.5M6 19c1 1.5 0 2.5 0 2.5M12 19v3M18 19c-1 1.5 0 2.5 0 2.5"/>', 1.2),
-  ball: svg('<circle cx="12" cy="12" r="9"/><path d="m12 7.5 4.3 3.1-1.6 5h-5.4l-1.6-5zM12 3v4.5M20.5 9.5l-4.2 1.1M17.5 19l-2.8-3.4M6.5 19l2.8-3.4M3.5 9.5l4.2 1.1"/>', 1.2),
   cam: svg('<path d="M3 7.5h4l1.5-2.5h7L17 7.5h4v12H3z"/><circle cx="12" cy="13" r="4"/>', 1.3), guitar: svg('<path d="M13.5 10.5 20 4m-1.5-1.5 3 3M9.3 9.3c1.7-1.2 3.5-.8 4.4.2s1.3 2.8 0 4.3c-1 1.2-1.6 1.5-2 3.3-.4 2.3-2 3.9-4.2 3.9-2.7 0-4.5-2-4.5-4.4 0-2.2 1.7-3.7 3.9-4.2 1.5-.3 1.5-2.1 2.4-3.1z"/><circle cx="9.3" cy="14.5" r="1.6"/>', 1.2),
   news: svg('<path d="M3 5h14v14.5H5a2 2 0 0 1-2-2zM17 9h4v8.5a2 2 0 0 1-4 0M6 8.5h8M6 12h3.5M6 15.5h3.5M11.5 12H14v3.5h-2.5z"/>', 1.2), strip: svg('<path d="M2.5 5h8.5v14H2.5zM13 5h8.5v14H13zM5 8.5h3.5M15.5 15.5H19"/><circle cx="6.8" cy="14" r="2.2"/><circle cx="17.2" cy="10" r="2.2"/>', 1.2),
   bolt: svg('<path d="M13.5 2.5 5 13.5h6L9.5 21.5 19 10h-6.5z"/>', 1.3), cog: svg('<path d="M2 5h4m5 0h11M2 12h12m5 0h3M2 19h7m5 0h8"/><circle cx="8.5" cy="5" r="2.2"/><circle cx="16.5" cy="12" r="2.2"/><circle cx="11.5" cy="19" r="2.2"/>', 1.5),

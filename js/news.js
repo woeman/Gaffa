@@ -183,7 +183,7 @@ const Front = (() => {
   function lead() {
     const el = h('div', { class: 'headline' });
     return live(el, () => {
-      const s = st.day && wanted()[0], hand = !s && newsFor().find(i => i.topic !== 'football'), old = s ? age(st.day.iso) : 0, kick = trial ? 'Sample story' : !s ? (hand ? 'Looked up on ' + NEWS.checked : 'The news') : old > 0 ? 'News from ' + date(st.day.iso) : 'Today\'s news';
+      const s = st.day && wanted()[0], hand = !s && newsFor()[0], old = s ? age(st.day.iso) : 0, kick = trial ? 'Sample story' : !s ? (hand ? 'Looked up on ' + NEWS.checked : 'The news') : old > 0 ? 'News from ' + date(st.day.iso) : 'Today\'s news';
       into(el, h('p', { class: 'kick' }, kick), h('h2', {}, h('a', { href: '#news' }, s ? s.title : st.state === 'loading' ? 'Fetching the news…' : hand ? hand.title : 'Open the news')), h('span', { class: 'on', 'aria-hidden': 'true' }, 'Open the news', ic('next')));
     });
   }

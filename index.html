@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gaffa</title>
-<meta name="claude:search" content="Gaffa is a phone-sized morning page prototype with large text. It opens on a big orb: flick it for a word, an idiom or a fact, with the day's headline underneath. A bar along the bottom leads to the morning's news, insurance, puzzles and the rest, one card at a time. It holds famous insurance losses and odd policies, words and facts of the day, a book of the week paired with a thinker, office-speak jokes, three word games, quizzes, football fixtures, comics, a photo-to-postcard maker and a guitar riff. Four looks take turns: ink, glass, Swiss and archive. A personal daily dashboard or start page.">
+<meta name="claude:search" content="Gaffa is a phone-sized morning page prototype with large text. It opens on a big orb: flick it for a word, an idiom or a fact, with the day's headline underneath. A bar along the bottom leads to the morning's news, insurance, puzzles and the rest, one card at a time. It holds famous insurance losses and odd policies, words and facts of the day, a book of the week paired with a thinker, office-speak jokes, three word games, quizzes, comics, a photo-to-postcard maker and a guitar riff. Four looks take turns: ink, glass, Swiss and archive. A personal daily dashboard or start page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8ecd4">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,13 +16,13 @@
 // Set the saved look before the first paint.
 try { const s = JSON.parse(localStorage.getItem('gaffa-v1') || '{}'), d = document.documentElement, n = new Date(), k = Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5); d.dataset.look = s.look || ['ink', 'glass', 'swiss', 'archive'][k % 4]; d.dataset.size = s.size || 'normal'; d.dataset.font = s.font || 'look'; } catch {}
 </script>
-<link rel="stylesheet" href="css/gaffa.css?v=15">
-<link rel="stylesheet" href="css/words.css?v=15">
-<link rel="stylesheet" href="css/bubble-art.css?v=15">
-<link rel="stylesheet" href="css/bubble.css?v=15">
-<link rel="stylesheet" href="css/chart.css?v=15">
-<link rel="stylesheet" href="css/daychart.css?v=15">
-<link rel="stylesheet" href="css/books.css?v=15">
+<link rel="stylesheet" href="css/gaffa.css?v=16">
+<link rel="stylesheet" href="css/words.css?v=16">
+<link rel="stylesheet" href="css/bubble-art.css?v=16">
+<link rel="stylesheet" href="css/bubble.css?v=16">
+<link rel="stylesheet" href="css/chart.css?v=16">
+<link rel="stylesheet" href="css/daychart.css?v=16">
+<link rel="stylesheet" href="css/books.css?v=16">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Limelight&family=Nunito+Sans:wght@300;400;500;600;700&family=Patrick+Hand&family=Source+Serif+4:wght@400;600;700&display=swap">
 </head>
@@ -31,32 +31,31 @@ try { const s = JSON.parse(localStorage.getItem('gaffa-v1') || '{}'), d = docume
 <main class="wrap"><p style="padding:40px 0">Opening Gaffa…</p></main>
 <div class="wash" aria-hidden="true"></div>
 <noscript><p style="padding:24px">Gaffa needs JavaScript to run.</p></noscript>
-<script src="js/data-football.js?v=15"></script>
-<script src="js/data-daily.js?v=15"></script>
-<script src="js/data-insurance.js?v=15"></script>
-<script src="js/data-books.js?v=15"></script>
-<script src="js/data-lull.js?v=15"></script>
-<script src="js/data-lull-facts.js?v=15"></script>
-<script src="js/orb-engine.js?v=15"></script>
-<script src="js/util.js?v=15"></script>
-<script src="js/radio.js?v=15"></script>
-<script src="js/news.js?v=15"></script>
-<script src="js/bubble-art.js?v=15"></script>
-<script src="js/bubble.js?v=15"></script>
-<script src="js/chart.js?v=15"></script>
-<script src="js/daychart.js?v=15"></script>
-<script src="js/orb.js?v=15"></script>
-<script src="js/puzzles.js?v=15"></script>
-<script src="js/words.js?v=15"></script>
-<script src="js/allotment.js?v=15"></script>
-<script src="js/comics.js?v=15"></script>
-<script src="js/pictures.js?v=15"></script>
-<script src="js/guitar.js?v=15"></script>
-<script src="js/insurance.js?v=15"></script>
-<script src="js/books.js?v=15"></script>
-<script src="js/install.js?v=15"></script>
-<script src="js/surprise.js?v=15"></script>
-<script src="js/pages.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/data-daily.js?v=16"></script>
+<script src="js/data-insurance.js?v=16"></script>
+<script src="js/data-books.js?v=16"></script>
+<script src="js/data-lull.js?v=16"></script>
+<script src="js/data-lull-facts.js?v=16"></script>
+<script src="js/orb-engine.js?v=16"></script>
+<script src="js/util.js?v=16"></script>
+<script src="js/radio.js?v=16"></script>
+<script src="js/news.js?v=16"></script>
+<script src="js/bubble-art.js?v=16"></script>
+<script src="js/bubble.js?v=16"></script>
+<script src="js/chart.js?v=16"></script>
+<script src="js/daychart.js?v=16"></script>
+<script src="js/orb.js?v=16"></script>
+<script src="js/puzzles.js?v=16"></script>
+<script src="js/words.js?v=16"></script>
+<script src="js/allotment.js?v=16"></script>
+<script src="js/comics.js?v=16"></script>
+<script src="js/pictures.js?v=16"></script>
+<script src="js/guitar.js?v=16"></script>
+<script src="js/insurance.js?v=16"></script>
+<script src="js/books.js?v=16"></script>
+<script src="js/install.js?v=16"></script>
+<script src="js/surprise.js?v=16"></script>
+<script src="js/pages.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>
