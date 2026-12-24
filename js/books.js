@@ -11,7 +11,7 @@ const Books = (() => {
     economist: '<path d="M20 70V56M32 70V44M44 70V50M56 70V32"/>', philosopher: '<circle cx="38" cy="51" r="19"/><circle cx="38" cy="51" r="11"/><circle cx="38" cy="51" r="3"/>',
     psychologist: '<path d="M38 70c-16 0-22-10-22-19s7-18 20-18 20 7 20 16-7 14-16 14-13-5-13-11 4-9 9-9 8 3 8 7"/>', society: '<circle cx="28" cy="43" r="8"/><circle cx="48" cy="43" r="8"/><circle cx="38" cy="60" r="8"/>'
   };
-  const cover = b => h('span', { class: 'cover', html: `<svg viewBox="0 0 72 102" aria-hidden="true"><path d="M5 96h61v5H8a3 3 0 0 1-3-3z" class="pages"/><path d="M4 1h64v95H4z" class="cloth"/><path d="M11 1v95" class="hinge"/><path d="M17 8h44v81H17z" class="rule"/><g class="mark">${MARK[b.kind]}</g></svg>` });
+  const cover = b => h('span', { class: 'cover', html: `<svg viewBox="0 0 72 102" aria-hidden="true"><path d="M5 96h61v5H8a3 3 0 0 1-3-3z" class="pages"/><path d="M4 1h64v95H4z" class="cloth"/><path d="M11 1v95" class="hinge"/><path d="M17 8h44v81H17z" class="rule"/><g class="mark" transform="translate(10.5 12) scale(.75)">${MARK[b.kind]}</g></svg>` });
 
   const parts = b => [['The book', b.book], [b.who, b.idea], ['Where they meet', b.meet]];
   const said = b => `${b.title}, by ${b.by}, with ${b.who}. ` + parts(b).map(x => x.join('. ')).join(' ') + ' ' + b.ask;
