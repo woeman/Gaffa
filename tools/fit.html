@@ -18,7 +18,7 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
 (async () => {
   try {
     for (const [w, h] of SIZES) for (const look of LOOKS) for (const size of TEXT) {
-      const { f, win, d } = await open(w, h, { look, size, done: true }), name = `${w} x ${h}, ${look}, ${size}`, pages = [...new Set(win.eval('Object.keys(PAGES)'))].filter(p => p !== 'story').concat('story/0', 'story/2', 'news/2', 'news/5', 'news/6', 'news/8', 'insurance/5', 'book/2', 'book/3');
+      const { f, win, d } = await open(w, h, { look, size, done: true }), name = `${w} x ${h}, ${look}, ${size}`, pages = [...new Set(win.eval('Object.keys(PAGES)'))].filter(p => p !== 'story').concat('story/0', 'story/2', 'news/2', 'news/5', 'news/6', 'news/7', 'news/8', 'news/9', 'news/10', 'bubble/2', 'bubble/5', 'bubble/7', 'bubble/8', 'bubble/9', 'insurance/5', 'book/2', 'book/3');
       say(!d.querySelector('main').textContent.includes('Opening Gaffa'), name + ': the app did not start');
       for (const p of pages) {
         await go(win, p); const doc = d.documentElement, orb = d.querySelector('.grip').getBoundingClientRect(), tabs = d.querySelector('.tabs').getBoundingClientRect(), over = doc.scrollHeight - win.innerHeight;
@@ -41,9 +41,9 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
       for (const x of p) { const i = x.querySelector('img').getBoundingClientRect(), t = x.querySelector('.words').getBoundingClientRect(); say(i.height > 100 && t.bottom <= i.top + i.height * .23, `${w}, ${size}: the comic's words cover the picture`); }
       await go(win, 'story/0'); const m = d.querySelector('.pick select'); say(m?.options.length === 8, 'The lens menu has ' + m?.options.length + ' lenses'); if (m) { const was = d.querySelector('.lensin h3').textContent; m.value = m.options[3].value; m.dispatchEvent(new win.Event('change')); say(d.querySelector('.lensin h3').textContent !== was, 'The lens menu did nothing'); } f.remove(); };
     for (const z of TEXT) for (const w of [390, 360]) await words(z, w);
-    { // A comic picture that will not load: the comic goes, the page closes up and the prices follow the stories.
+    { // A comic picture that will not load: the comic goes, the page closes up and Bubble Gauge follows the stories.
       const { f, win, d } = await open(390, 844, { look: 'ink', done: true }), count = () => d.querySelector('.pager [role]').textContent; await go(win, 'news/5'); await wait(400); const was = count(), i = d.querySelector('.daily img'); say(i, 'The comic is not after the stories'); i?.dispatchEvent(new win.Event('error')); await wait(60);
-      say(!d.querySelector('.daily') && d.querySelector('.nums') && was.endsWith('9') && count().endsWith('8'), 'A comic with a missing picture left a gap: ' + was + ', ' + count()); await go(win, 'comics'); say(!d.querySelector('.daily') && d.querySelector('.strip'), 'The Comics page kept a broken comic');
+      say(!d.querySelector('.daily') && d.querySelector('.bcover') && was.endsWith('10') && count().endsWith('9'), 'A comic with a missing picture left a gap: ' + was + ', ' + count()); await go(win, 'comics'); say(!d.querySelector('.daily') && d.querySelector('.strip'), 'The Comics page kept a broken comic');
       await go(win, 'story/1'); say(d.querySelector('.lensin'), 'The story with one lens lost it'); say(!/^0$/m.test(d.querySelector('.read').innerText), 'A stray 0 on a story'); f.remove(); }
     { // The book of the week: a new one each Monday, all of them once before any comes back, and every one opens.
       const b = win.eval(`(() => { const n = BOOKS.length, kinds = BOOKS.every((b, i) => b.kind !== BOOKS[(i + 1) % n].kind || i === n - 1), whole = BOOKS.every(b => ['title', 'by', 'y', 'sort', 'kind', 'who', 'job', 'work', 'theme', 'book', 'idea', 'meet', 'ask'].every(k => b[k]) && b.src.length && b.src.every(s => s[1].startsWith('https://'))); const seen = []; for (let i = 0; i < n; i++) for (const d of [0, 6]) { seen.push(BOOKS[mod(Math.floor((dayNum(new Date(2026, 11, 21 + i * 7 + d, 12)) + 3) / 7) - Books.first, n)].title); } return [n, kinds, whole, seen.every((t, i) => t === BOOKS[i >> 1].title)]; })()`);
