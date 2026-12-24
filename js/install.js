@@ -11,7 +11,7 @@ const Install = (() => {
 
   const steps = a => h('ol', { class: 'steps' }, a.map(t => h('li', {}, t.split('*').map((x, i) => i % 2 ? h('b', {}, x) : x))));
   const HOW = {
-    iphone: ['On an iPhone or iPad', ['Open this page in *Safari*.', 'Tap the page menu button by the address, then tap *Share*. If you can see the Share button already, tap that.', 'Scroll down and tap *Add to Home Screen*.', 'Leave *Open as Web App* on, then tap *Add*.'], 'The app keeps its own settings on an iPhone, so choose your text size and teams again the first time.'],
+    iphone: ['On an iPhone or iPad', ['Open this page in *Safari*.', 'Tap the page menu button by the address, then tap *Share*. If you can see the Share button already, tap that.', 'Scroll down and tap *Add to Home Screen*.', 'Leave *Open as Web App* on, then tap *Add*.'], 'The app keeps its own settings on an iPhone, so choose your text size and what you like again the first time.'],
     android: ['On an Android phone', ['Open this page in *Chrome*.', 'Tap the three dots at the top right.', 'Tap *Install and create shortcut*, or *Add to Home screen*, then *Install*.']],
     computer: ['On a computer', ['Open this page in *Chrome* or *Edge*.', 'Click the *Install* button at the right of the address bar.', 'Click *Install* again to confirm.'], 'In Safari on a Mac, open the File menu and choose Add to Dock.']
   };

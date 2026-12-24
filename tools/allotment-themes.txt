@@ -96,7 +96,6 @@ World rivers; They all end up at sea; danube, amazon, thames, ganges, nile, volg
 Capitals; A seat of government; london, canberra, tokyo, paris, ottawa, lisbon, madrid, vienna, nairobi, cairo, seoul
 Cricket match; Five days and no result; wicket, bowler, umpire, innings, over, crease, googly, batsman, bails, slips
 Tennis court; New balls, please; racket, serve, volley, deuce, umpire, baseline, rally, smash, love
-At the match; Ninety minutes, plus stoppages; whistle, corner, penalty, terrace, scarf, striker, offside, pitch, referee
 Olympic Games; Every four years; javelin, hurdles, marathon, medal, discus, rowing, torch, podium, relay, archery
 Swimming; Everybody in; goggles, lanes, diving, towel, butterfly, lifeguard, length, float, crawl
 Fishing trip; You should have seen the size of it; tackle, bait, float, river, reel, waders, trout, salmon, hook, ripple
