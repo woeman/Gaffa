@@ -84,7 +84,7 @@ const ICON = {
   again: svg('<path d="M20 11a8 8 0 1 0-1.6 5.8M20.5 5v6h-6"/>', 1.9), plus: svg('<path d="M12 5v14M5 12h14"/>', 2.2), spark: svg('<circle cx="12" cy="12" r="8.5"/><path d="M4 9.5c5 3 11 3 16 0M4.5 16c5-2.5 10-2.5 15 0M12 3.5c-4 5-4 12 0 17M12 3.5c4 5 4 12 0 17"/>', 1.4),
   letters: svg('<path d="M3 8h5.5v8H3zM9.5 8H15v8H9.5zM16 8h5.5v8H16z"/><path d="m4.5 14.5 1.3-4.5 1.3 4.5M11 10v4.5h2.3M20 10.5c-2-1-2.7.2-2.7 1.8s1 2.5 2.7 1.7"/>', 1.1),
   circle: svg('<circle cx="12" cy="12" r="2.6" fill="currentColor"/><circle cx="12" cy="3.6" r="1.9"/><circle cx="17.9" cy="6.1" r="1.9"/><circle cx="20.4" cy="12" r="1.9"/><circle cx="17.9" cy="17.9" r="1.9"/><circle cx="12" cy="20.4" r="1.9"/><circle cx="6.1" cy="17.9" r="1.9"/><circle cx="3.6" cy="12" r="1.9"/><circle cx="6.1" cy="6.1" r="1.9"/>', 1.2),
-  plot: svg('<path d="M3 3h18v18H3zM3 9h7V3M14.5 3v6.5H21M3 15h6.5v6M14.5 21v-6H21"/><path d="M12.3 3.8c-.8 3.5.8 5 .1 8.2s-.7 5 0 8.3" stroke-dasharray="1.6 1.8"/>', 1.3),
+  plot: svg('<path d="M3 20.5h18M12 20.5V10M12 13.5c-.2-4-3-6-7.5-6 .2 4 3 6 7.5 6zM12 10.5c.2-4.5 3-7 8-7-.2 4.5-3 7-8 7z"/>', 1.3),
   jigsaw: svg('<path d="M4 8h4.2a2.5 2.5 0 1 1 4.6 0H17v4.2a2.5 2.5 0 1 1 0 4.6V21H4v-4.2a2.5 2.5 0 1 0 0-4.6z"/>', 1.6),
   quiz: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5c.2-3.3 5.3-3 5 .2-.2 2-2.5 2-2.5 4.3M12 17v.3"/>', 1.3),
   chart: svg('<path d="M3.5 3v17.5H21M6.5 16l4-5.5 3.5 3L20 6"/><circle cx="20" cy="6" r="1.6"/>', 1.4),
