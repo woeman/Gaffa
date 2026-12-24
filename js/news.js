@@ -196,7 +196,7 @@ const Front = (() => {
         goRow('globe', 'Japan, Korea and insurance', 'Looked up by hand on ' + NEWS.checked, 'brief'), has('work') && goRow('pen', 'What\'s on your plate?', 'Lean those stories your way', 'plate'), credit());
       const list = st.day ? wanted().map(s => () => card(s)) : st.state === 'loading' ? [() => h('div', { class: 'hold', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))] : byHand();
       const first = list[0] || (() => h('p', {}, 'There is nothing here with the interests you have picked.')); list[0] = () => h('div', {}, fresh(), first());
-      d.set([...list, todays() && (() => comicCard(st.day.comic)), Bubble.card(), ...pairs(), st.day && more]);
+      d.set([...list, todays() && (() => comicCard(st.day.comic)), Bubble.card(), ...pairs(), DayChart.card(), st.day && more]);
     });
   }
   function story() {

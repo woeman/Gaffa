@@ -221,7 +221,7 @@
       "colour": "red",
       "label": "Warning",
       "today": {
-        "text": "Lenders charge extra when they are unsure of being paid back. For Oracle, that extra has more than doubled since June. Hyman Minsky's test was whether a borrower can pay from what it earns, or has to borrow more. Oracle has to raise money, but the wider loan market is still calm.",
+        "text": "Lenders charge extra when they are unsure of being paid back. For Oracle, that extra has more than doubled since June. Hyman Minsky's test was whether a borrower can pay from what it earns, or has to borrow more. Oracle has to raise money, though from July to September US banks kept their lending rules for larger firms about the same.",
         "by": "ai"
       },
       "links": [
@@ -267,10 +267,10 @@
         ]
       },
       "other": {
-        "say": "The wider loan market is calm. The Chicago Fed's credit index was 0.008, where zero is average and higher means tighter.",
-        "when": "week to 11 December 2026",
-        "name": "Federal Reserve Bank of Chicago, via FRED",
-        "link": "https://fred.stlouisfed.org/series/NFCICREDIT"
+        "say": "US banks kept their rules for lending to large and mid-sized firms about the same.",
+        "when": "July to September 2026",
+        "name": "US Federal Reserve, survey of bank loan officers",
+        "link": "https://www.federalreserve.gov/data/sloos/sloos-202610.htm"
       },
       "word": {
         "term": "Credit spread",
@@ -368,14 +368,9 @@
   ],
   "terms": [
     {
-      "term": "FRED",
-      "match": "\\bFRED\\b",
-      "means": "A free website of economic figures run by the Federal Reserve Bank of St. Louis, a branch of America's central bank. Anyone can look things up on it."
-    },
-    {
-      "term": "Chicago Fed's credit index",
-      "match": "Chicago Fed's credit index",
-      "means": "A weekly score for how easy it is to borrow in the US. Zero is the long-run average. Above zero means loans are harder to get than usual."
+      "term": "Federal Reserve",
+      "match": "\\bFederal Reserve\\b",
+      "means": "America's central bank. It sets the main US interest rate and surveys banks about their lending."
     },
     {
       "term": "Credit spread",
@@ -384,7 +379,7 @@
     },
     {
       "term": "Points",
-      "match": "\\d points?",
+      "match": "(?<=\\d )points?",
       "means": "Percentage points. If a loan goes from 5% to 6%, that is up one point."
     },
     {
