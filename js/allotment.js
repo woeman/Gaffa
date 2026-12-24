@@ -66,7 +66,7 @@ const allotment = () => Words.game('allotment', function start(root, D, enter = 
     });
     lines.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g.got.map(n => run(beds[n], n ? 'dug' : 'way')).join('')}${sel.length > 1 ? run(sel, 'now') : ''}</svg>`; // our own numbers only
     said.className = 'spell' + (sel.length ? '' : ' none'); into(said, sel.length ? [...spell(sel)].map(c => h('i', {}, c)) : h('span', { class: glad ? 'ok' : '' }, note || (g.got.length ? 'What else is planted here?' : 'Trace a word through touching letters.'))); if (sel.length && note) said.append(h('span', { class: 'after' }, note));
-    into(tools, btn('Rub out', null, rub), btn('Hint, ' + g.hints + ' left', null, hint), btn('Try it', null, () => { tryIt(); if (!g.over) paint(); }, 'main'));
+    into(tools, btn('Rub out', null, rub), btn('Hint (' + g.hints + ')', null, hint, '', { 'aria-label': 'Hint, ' + g.hints + ' left' }), btn('Try it', null, () => { tryIt(); if (!g.over) paint(); }, 'main'));
     into(found, g.got.length || g.spare.length ? h('ul', { class: 'got-words' }, g.got.map(n => h('li', { class: n ? '' : 'nine' }, n ? names[n] : P.path)), g.spare.map(w => h('li', { class: 'spare' }, w))) : null);
   }
   function draw() {
