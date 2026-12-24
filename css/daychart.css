@@ -5,7 +5,7 @@ html[data-look=swiss]{--ch-line-2:#1f5fa8}
 html[data-look=glass]{--ch-line-2:#ffa65c}
 .daychart{padding:4px 0 8px}
 .daychart .kick{color:var(--link);font:700 .8rem/1.3 var(--label);letter-spacing:.09em;text-transform:uppercase;margin-bottom:7px}
-.page>h1+.daychart .kick{display:none}
+.page>.daychart .kick{display:none}
 .daychart h2{font-size:1.5rem;line-height:1.14;margin-bottom:8px}
 [data-look=ink] .daychart h2{font-style:italic}
 .daychart .sum{line-height:1.42}
