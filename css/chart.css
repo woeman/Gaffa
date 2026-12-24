@@ -1,0 +1,42 @@
+/* The drawing itself. The page gives it its colours. */
+.ch{position:relative;width:100%;color:var(--ch-ink)}
+.ch svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:6px;cursor:crosshair}
+.ch svg:not([tabindex]){cursor:inherit;touch-action:auto}
+.ch svg:focus{outline:none}
+.ch svg:focus-visible{outline:2px solid var(--ch-line);outline-offset:6px}
+.ch-g1{stop-color:var(--ch-line);stop-opacity:.3}
+.ch-g2{stop-color:var(--ch-line);stop-opacity:0}
+.ch-grid path{stroke:var(--ch-grid);stroke-width:1;fill:none}
+.ch-grid .zero{stroke:var(--ch-soft);opacity:.65}
+.ch-grid text{fill:var(--ch-soft);font:500 calc(12px*var(--ch-k,1))/1 var(--ch-font,system-ui,sans-serif);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--ch-paper);stroke-width:3px;stroke-linejoin:round}
+.ch-grid .year{text-anchor:middle}
+.ch-line{fill:none;stroke:var(--ch-line);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.ch-line.l1{stroke:var(--ch-line-2)}
+.ch-end{fill:var(--ch-line);stroke:var(--ch-paper);stroke-width:2}
+.ch-end.l1{fill:var(--ch-line-2)}
+.ch-mark circle{fill:var(--ch-paper);stroke:var(--ch-line);stroke-width:2.6}
+.ch-mark path{stroke:var(--ch-line);stroke-width:1.2;opacity:.7}
+.ch-mark rect{fill:var(--ch-paper);stroke:var(--ch-line);stroke-width:1.2}
+.ch-mark.l1 circle,.ch-mark.l1 path,.ch-mark.l1 rect{stroke:var(--ch-line-2)}
+.ch-mark text{fill:var(--ch-ink);font:700 calc(12.5px*var(--ch-k,1))/1 var(--ch-font,system-ui,sans-serif);text-anchor:middle;font-variant-numeric:tabular-nums}
+.ch-hair path{stroke:var(--ch-ink);stroke-width:1;opacity:.5}
+.ch-hair circle{fill:var(--ch-line);stroke:var(--ch-paper);stroke-width:2}
+.ch-hair .l1{fill:var(--ch-line-2)}
+.ch-bars{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.ch-bars li{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.6em;align-items:center;gap:12px;font:500 14.5px/1.25 var(--ch-font,system-ui,sans-serif);color:var(--ch-ink)}
+.ch-bars i{display:block;height:12px}
+.ch-bars b{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--ch-line)}
+.ch-bars .neg{background:var(--ch-line-2)}
+.ch-bars em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){
+  .ch .ch-line{stroke-dasharray:1;stroke-dashoffset:1}
+  .ch .ch-area,.ch .ch-end,.ch .ch-mark{opacity:0}
+  .ch.ch-in .ch-line{animation:ch-draw 1.15s cubic-bezier(.5,.05,.2,1) forwards}
+  .ch.ch-in .ch-area{animation:ch-show .7s .55s ease-out forwards}
+  .ch.ch-in .ch-end{animation:ch-show .3s 1s ease-out forwards}
+  .ch.ch-in .ch-mark{animation:ch-show .45s 1.05s ease-out forwards}
+  .ch.ch-in .ch-bars b{transform-origin:left;animation:ch-grow .7s cubic-bezier(.3,.7,.2,1) backwards}
+}
+@keyframes ch-draw{to{stroke-dashoffset:0}}
+@keyframes ch-show{to{opacity:1}}
+@keyframes ch-grow{from{transform:scaleX(0)}}

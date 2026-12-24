@@ -24,6 +24,7 @@ A phone-sized morning app. It opens on a big orb with the day's headline under i
 - Pictures whose names start with a date were drawn by AI for that day. The rest are old engravings from The Cedent. The page credits each kind.
 - Everything fetched is shown as plain text. Links must be https. Pictures come only from Lull's `data/daily/art/`.
 - The page always says which day the stories are from. If they cannot be reached it shows the last copy saved on the phone, and failing that the hand-written items.
+- The chart of the day is `js/daychart.js`. It reads `chart-of-the-day.json`, which Lull makes each morning from public figures (`docs/daily-charts.md` there), and shows the day's chart with one surprising true thing about it: last but one on the News page, and on its own page from More and the Menu. `js/chart.js` and `css/chart.css` do the drawing and are copies of Lull's `chart-draw.js` and `chart-draw.css`, so change them there first. The figures and the sentence are never written by AI.
 - `index.html?sample=news` shows four sample stories, one with all eight lenses, and a comic from `tools/sample-news/`.
 - The Japan, Korea and insurance items in `js/data-daily.js` and `js/data-insurance.js` were looked up by hand on 23 December 2026, like the football, and do not update.
 
