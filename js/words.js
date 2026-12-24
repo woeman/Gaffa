@@ -57,7 +57,7 @@ const fullCircle = () => Words.game('circle', function start(root, D, enter = tr
         n > 0 && [h('h3', { class: 'gap' }, 'Yours'), list()], missed.length > 0 && [h('h3', { class: 'gap' }, 'Others you could have had'), h('ul', { class: 'got-words' }, missed.map(w => h('li', {}, w)))]));
       return;
     }
-    said.className = 'spell' + (cur.length ? '' : ' none'); into(said, ...(cur.length ? [...word()].map(c => h('i', {}, c)) : [h('span', { class: glad ? 'ok' : '' }, note || (n ? 'Another?' : 'Four letters or more, always with the middle one.'))]));
+    said.className = 'spell' + (cur.length ? '' : ' none'); into(said, ...(cur.length ? [...[...word()].map(c => h('i', {}, c)), note && h('span', { class: 'after' }, note)] : [h('span', { class: glad ? 'ok' : '' }, note || (n ? 'Another?' : 'Four letters or more, always with the middle one.'))]));
     into(root, ladder, said,
       h('div', { class: 'ring', role: 'group', 'aria-label': 'Letters' }, [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const a = (i * 45 - 90) * Math.PI / 180; return h('button', { type: 'button', 'data-k': 'l' + i, class: (i === 8 ? 'hub' : '') + (cur.includes(i) ? ' used' : ''), 'aria-label': at(i).toUpperCase() + (i === 8 ? ', the middle letter' : '') + (cur.includes(i) ? ', used' : ''), style: i === 8 ? null : { left: 50 + 36.5 * Math.cos(a) + '%', top: 50 + 36.5 * Math.sin(a) + '%' }, onclick: () => press(i) }, at(i)); })),
       h('div', { class: 'three' }, btn('Delete', null, rub, '', { 'data-k': 'del' }), btn('Mix up', null, mixUp, '', { 'data-k': 'mix' }), btn('Enter', null, enterWord, 'main', { 'data-k': 'ok' })),
