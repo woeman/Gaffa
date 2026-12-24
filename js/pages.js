@@ -1,10 +1,12 @@
 // The bar along the bottom, the orb at the top, and moving sideways: from card to card on a page, then from page to page.
 'use strict';
-const TABS = [['home', 'Orb', 'spark'], ['news', 'News', 'news'], ['insurance', 'Insurance', 'brolly'], ['puzzles', 'Play', 'sudoku'], ['more', 'More', 'more']];
+const TABS = [['home', 'Orb', 'spark'], ['news', 'News', 'news'], ['insurance', 'Insurance', 'brolly'], ['puzzles', 'Play', 'jigsaw'], ['more', 'More', 'more']];
 const tabs = () => TABS.filter(t => t[0] !== 'insurance' || has('insurance'));
 // Where each page belongs, so the bar still shows where you are. Anything not listed is under More.
-const UNDER = { story: 'news', brief: 'news', bubble: 'news', chart: 'news', losses: 'insurance', slips: 'insurance', ledger: 'insurance', risk: 'insurance', 'insurance-five': 'insurance', 'trade-word': 'insurance', five: 'puzzles', sudoku: 'puzzles', kakuro: 'puzzles', quiz: 'puzzles', capitals: 'puzzles', deep: 'puzzles', cards: 'puzzles' };
-const here = () => { const p = location.hash.slice(1).split('/')[0]; return Object.hasOwn(PAGES, p) ? p : 'home'; };
+const UNDER = { story: 'news', brief: 'news', bubble: 'news', chart: 'news', losses: 'insurance', slips: 'insurance', ledger: 'insurance', risk: 'insurance', 'insurance-five': 'insurance', 'trade-word': 'insurance', five: 'puzzles', circle: 'puzzles', allotment: 'puzzles', quiz: 'puzzles', capitals: 'puzzles', deep: 'puzzles', cards: 'puzzles' };
+// Pages that have gone, and where an old link or bookmark to one leads now.
+const GONE = { sudoku: 'puzzles', kakuro: 'puzzles' };
+const here = () => { let p = location.hash.slice(1).split('/')[0]; if (Object.hasOwn(GONE, p)) { p = GONE[p]; history.replaceState(history.state, '', '#' + p); } return Object.hasOwn(PAGES, p) ? p : 'home'; };
 const tabOf = p => { const t = TABS.some(x => x[0] === p) ? p : UNDER[p] || 'more'; return tabs().some(x => x[0] === t) ? t : 'more'; };
 
 const tabBar = h('nav', { class: 'tabs', 'aria-label': 'Pages' });
@@ -51,7 +53,7 @@ function sideways(d) {
   slide = d; go(t[i + d]);
 }
 function swipes(el) {
-  let s = null; const NOT = '.grip,.plot,input,textarea,select,canvas,.tab,.sud,.kak,.fl,.keys,.plan';
+  let s = null; const NOT = '.grip,.plot,input,textarea,select,canvas,.tab,.ring,.allot,.fl,.keys,.plan';
   el.addEventListener('touchstart', e => { const t = e.touches[0]; s = e.touches.length === 1 && !e.target.closest(NOT) && t.clientX > 22 && t.clientX < innerWidth - 22 && (visualViewport?.scale ?? 1) < 1.02 ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null; }, { passive: true });
   el.addEventListener('touchend', e => { if (!s) return; const t = e.changedTouches[0], x = t.clientX - s.x, y = t.clientY - s.y, ms = e.timeStamp - s.at; s = null; if (ms < 800 && Math.abs(x) > 55 && Math.abs(x) > 2 * Math.abs(y) && !String(getSelection?.() || '')) sideways(x < 0 ? 1 : -1); }, { passive: true });
   el.addEventListener('touchcancel', () => { s = null; }, { passive: true });

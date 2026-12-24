@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Opens every page at phone and computer sizes and says what does not fit. Open tools/fit.html from a web server or the test link.
      The first page must fit without scrolling. Every page must keep to the width of the screen, show the orb at the top and the bar at the bottom, and run without errors.
-     It also flicks the orb, turns the cards and moves along the bar. ?quick=1 tries the small phone only. It uses this browser's saved settings, and puts them back at the end. -->
+     It also flicks the orb, turns the cards, moves along the bar and plays both word games. ?quick=1 tries the small phone only, and ?only=words the word games and moving about. It uses this browser's saved settings, and puts them back at the end. -->
 <html lang="en-AU"><meta charset="utf-8"><title>Does Gaffa fit?</title>
 <style>body{font:16px/1.5 system-ui;margin:20px}iframe{position:absolute;left:0;top:0;opacity:.01;pointer-events:none;border:0}pre{white-space:pre-wrap}</style>
 <h1 id="sum">Checking…</h1><pre id="out"></pre>
@@ -12,11 +12,38 @@ const SIZES = q.get('quick') ? [[360, 640]] : [[390, 844], [360, 640], [1280, 80
 async function open(w, h, set) {
   localStorage.setItem(KEY, JSON.stringify(set)); const f = document.createElement('iframe'); f.width = w; f.height = h; document.body.append(f);
   await new Promise(r => { f.onload = r; f.src = '../index.html?sample=news'; }); const win = f.contentWindow; win.addEventListener('error', e => say(false, 'Script error: ' + e.message)); win.addEventListener('unhandledrejection', e => say(false, 'Script error: ' + e.reason));
-  await win.document.fonts.ready; await wait(500); return { f, win, d: win.document };
+  await win.eval('Words.load()'); await win.document.fonts.ready; await wait(500); return { f, win, d: win.document };
+}
+// The word games: old Sudoku links and boards, replies, taps, a drawn finger, hints, points, and boards that are still there after leaving.
+async function words2() {
+  const today = Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5), week = Math.floor((today + 3) / 7);
+  const { f, win, d } = await open(390, 844, { look: 'ink', done: true, days: [today - 1], week: { w: week, pts: 70 }, games: { sudN: 9, won: {}, shelf: { sud9: { on: 'day', day: { d: today, k: 1, moved: true, v: [] } }, kak: { on: 'extra' } } } }), ev = x => win.eval(x), txt = () => d.querySelector('main').textContent, key = k => d.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true })), type = w => { for (const c of w) key(c); key('Enter'); }, press = t => [...d.querySelectorAll('main button,#sheet button')].find(b => b.textContent.startsWith(t)).click();
+  for (const old of ['sudoku', 'kakuro']) { await go(win, old); say(win.location.hash === '#puzzles' && txt().includes('Full Circle') && !/sudoku|kakuro/i.test(txt()), 'An old link to ' + old + ' went astray'); }
+  say(ev('weekPts()') === 70 && ev('streak()') === 1 && !ev('S.games.shelf.sud9 || S.games.sudN'), 'Old points, run or boards were not handled');
+  await go(win, 'circle'); const [nine, hub] = ev('S.games.shelf.circle.day.k').split(' '), D = await ev('Words.load()'), fits = w => w.includes(hub) && [...w].every(c => w.split(c).length <= nine.split(c).length), some = D.easy.filter(fits), step = Math.max(2, Math.round(some.length * .2));
+  type(some[0].slice(0, 3)); say(/Four letters/.test(d.querySelector('.spell').textContent), 'Three letters were not turned down kindly'); key('Backspace'); key('Backspace'); key('Backspace');
+  type([...nine].filter(c => c !== hub).slice(0, 4).join('')); say(/middle letter/.test(d.querySelector('.spell').textContent), 'A word without the middle letter was taken'); for (let i = 0; i < 4; i++) key('Backspace');
+  const junk = [...nine].join('').split('').reverse().join(''); type(junk); say(/isn't in my book/.test(d.querySelector('.spell').textContent), 'An unknown word had no kind reply');
+  type(nine); say(/Full circle!/.test(d.querySelector('.spell').textContent) && ev('weekPts()') === 90, 'The nine-letter word gave ' + ev('weekPts()')); type(nine); say(/already have/.test(d.querySelector('.spell').textContent), 'A word counted twice');
+  for (const w of some.filter(w => w !== nine).slice(0, step - 1)) type(w); say(ev('S.games.shelf.circle.day.got.length') === step && ev('weekPts()') === 110, 'The first step gave ' + ev('weekPts()')); press('Give me a hint'); say(/Try .* letters, starting/.test(d.querySelector('.spell').textContent), 'No hint'); press('Mix up');
+  await go(win, 'puzzles'); say([...d.querySelectorAll('.tile')].find(t => t.textContent.includes('Full Circle')).textContent.includes('Part done'), 'Play does not say Full Circle is part done'); await go(win, 'circle'); say(d.querySelectorAll('.got-words li').length === step, 'Full Circle lost its words');
+  press('See the answers'); press('Show me'); say(txt().includes('Others you could have had') && txt().includes('You had the nine-letter word'), 'The answers did not show');
+  await go(win, 'allotment'); const P = ev(`Words.load(), S.games.shelf.plot.day.k`), p = D.plots.find(x => x.path === P), beds = p.beds.map(b => [...b].map(c => c.charCodeAt(0) - 48)), plot = () => d.querySelector('.allot'), cell = i => plot().querySelectorAll('button')[i], mid = i => { const r = cell(i).getBoundingClientRect(); return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; };
+  const fire = (t, i) => cell(i).dispatchEvent(new win.PointerEvent(t, { pointerId: 1, bubbles: true, button: t === 'pointermove' ? -1 : 0, ...mid(i) })), tap = i => { fire('pointerdown', i); fire('pointerup', i); }, draw = a => { fire('pointerdown', a[0]); for (const i of a.slice(1)) fire('pointermove', i); fire('pointerup', a.at(-1)); };
+  say(win.getComputedStyle(plot()).touchAction === 'none', 'Drawing on the plot would scroll the page');
+  beds[1].forEach(tap); say(plot().querySelectorAll('.bed').length === beds[1].length, 'Tapping out a bed did nothing'); draw(beds[2]); say(plot().querySelectorAll('.bed').length === beds[1].length + beds[2].length, 'Drawing through a bed did nothing');
+  const free = new Set(beds.flatMap((b, i) => i === 1 || i === 2 ? [] : b)), g = [...p.grid], near = (a, b) => a !== b && Math.abs(a % 6 - b % 6) < 2 && Math.abs(Math.floor(a / 6) - Math.floor(b / 6)) < 2, walk = (w, a) => { if (a.length === w.length) return a; for (const i of free) if (g[i] === w[a.length] && !a.includes(i) && (!a.length || near(a.at(-1), i))) { const r = walk(w, a.concat(i)); if (r) return r; } return null; };
+  let other = null; for (const w of D.easy) if (w.length < 6 && !p.beds.some(b => [...b].map(c => g[c.charCodeAt(0) - 48]).join('') === w) && (other = walk(w, []))) break;
+  if (other) { draw(other); say(ev('S.games.shelf.plot.day.hints') === 4, 'Another word did not earn a hint'); other.forEach(tap); press('Try it'); say(/already/.test(d.querySelector('.spell').textContent), 'The same word earned twice'); }
+  press('Hint'); say(plot().querySelectorAll('.lit').length > 3, 'The hint outlined nothing'); tap(beds[3][0]); press('Rub out'); say(!plot().querySelector('.on'), 'Rub out left a letter');
+  await go(win, 'puzzles'); await go(win, 'allotment'); say(plot().querySelectorAll('.bed').length === beds[1].length + beds[2].length, 'The Allotment lost its beds'); const had = ev('weekPts()');
+  beds.slice(3).forEach(draw); beds[0].slice().forEach(tap); say(txt().includes('The whole plot, dug') && ev('weekPts()') === had + 100, 'Finishing the plot gave ' + (ev('weekPts()') - had)); press('New plot'); say(plot() && !plot().querySelector('.bed') && ev('S.games.shelf.plot.on') === 'extra', 'New plot did not open one'); press('Today'); say(txt().includes('The whole plot'), 'Today\'s plot was lost');
+  f.remove();
 }
 const go = async (win, p) => { win.location.hash = p; await wait(60); };
 (async () => {
   try {
+    if (q.get('only') === 'words') SIZES.length = 0;
     for (const [w, h] of SIZES) for (const look of LOOKS) for (const size of TEXT) {
       const { f, win, d } = await open(w, h, { look, size, done: true }), name = `${w} x ${h}, ${look}, ${size}`, pages = [...new Set(win.eval('Object.keys(PAGES)'))].filter(p => p !== 'story').concat('story/0', 'story/2', 'news/2', 'news/5', 'news/6', 'news/7', 'news/8', 'news/9', 'news/10', 'bubble/2', 'bubble/5', 'bubble/7', 'bubble/8', 'bubble/9', 'insurance/5', 'book/2', 'book/3');
       say(!d.querySelector('main').textContent.includes('Opening Gaffa'), name + ': the app did not start');
@@ -45,6 +72,7 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
       const { f, win, d } = await open(390, 844, { look: 'ink', done: true }), count = () => d.querySelector('.pager [role]').textContent; await go(win, 'news/5'); await wait(400); const was = count(), i = d.querySelector('.daily img'); say(i, 'The comic is not after the stories'); i?.dispatchEvent(new win.Event('error')); await wait(60);
       say(!d.querySelector('.daily') && d.querySelector('.bcover') && was.endsWith('10') && count().endsWith('9'), 'A comic with a missing picture left a gap: ' + was + ', ' + count()); await go(win, 'comics'); say(!d.querySelector('.daily') && d.querySelector('.strip'), 'The Comics page kept a broken comic');
       await go(win, 'story/1'); say(d.querySelector('.lensin'), 'The story with one lens lost it'); say(!/^0$/m.test(d.querySelector('.read').innerText), 'A stray 0 on a story'); f.remove(); }
+    await words2();
     { // The book of the week: a new one each Monday, all of them once before any comes back, and every one opens.
       const b = win.eval(`(() => { const n = BOOKS.length, kinds = BOOKS.every((b, i) => b.kind !== BOOKS[(i + 1) % n].kind || i === n - 1), whole = BOOKS.every(b => ['title', 'by', 'y', 'sort', 'kind', 'who', 'job', 'work', 'theme', 'book', 'idea', 'meet', 'ask'].every(k => b[k]) && b.src.length && b.src.every(s => s[1].startsWith('https://'))); const seen = []; for (let i = 0; i < n; i++) for (const d of [0, 6]) { seen.push(BOOKS[mod(Math.floor((dayNum(new Date(2026, 11, 21 + i * 7 + d, 12)) + 3) / 7) - Books.first, n)].title); } return [n, kinds, whole, seen.every((t, i) => t === BOOKS[i >> 1].title)]; })()`);
       say(b[1], 'Two thinkers of the same kind come in a row'); say(b[2], 'A book has a piece missing'); say(b[3], 'The books do not change on Mondays, in order'); await go(win, 'books'); const rows = [...d.querySelectorAll('main details')]; say(rows.length === b[0], 'The shelf has ' + rows.length + ' books out of ' + b[0]); for (const r of rows) r.open = true; await wait(300); say(rows.every(r => r.querySelectorAll('h4').length === 3 && r.querySelector('.note a')), 'A book on the shelf did not open'); say(d.documentElement.scrollWidth <= win.innerWidth, 'An open book is wider than the screen'); }

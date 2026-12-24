@@ -32,7 +32,7 @@ const INTERESTS = {
   facts: ['Fun facts', 'A new one each day'],
   books: ['Books', 'One a week, with a thinker to go with it'],
   waffle: ['Corporate waffle', 'Office speak, unkindly translated'],
-  puzzles: ['Puzzles', 'Five Letters, Sudoku and Kakuro'],
+  puzzles: ['Puzzles', 'Five Letters, Full Circle and The Allotment'],
   quizzes: ['Quizzes', 'Five questions, capitals and The Deep'],
   work: ['Japan and Korea', 'Disaster and industry news from both'],
   markets: ['Markets', 'Market news and a few numbers'],
@@ -48,6 +48,8 @@ try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } cat
 // An interest added after someone set up their page starts switched on, once. After that their choice stands.
 for (const k of Object.keys(INTERESTS)) if (!(S.known || Object.keys(INTERESTS).filter(x => x !== 'insurance' && x !== 'football' && x !== 'books')).includes(k) && !S.picks.includes(k)) S.picks[k === 'football' ? 'push' : 'unshift'](k);
 S.known = Object.keys(INTERESTS);
+// Boards left over from Sudoku and Kakuro, which have gone. Their points and the run stay.
+for (const k of ['sud6', 'sud9', 'kak']) delete S.games.shelf?.[k]; delete S.games.sudN;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 const has = k => S.picks.includes(k);
 
@@ -82,8 +84,9 @@ const ICON = {
   say: svg('<path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/>', 1.8), stop: svg('<rect x="6" y="6" width="12" height="12"/>', 2),
   again: svg('<path d="M20 11a8 8 0 1 0-1.6 5.8M20.5 5v6h-6"/>', 1.9), plus: svg('<path d="M12 5v14M5 12h14"/>', 2.2), spark: svg('<circle cx="12" cy="12" r="8.5"/><path d="M4 9.5c5 3 11 3 16 0M4.5 16c5-2.5 10-2.5 15 0M12 3.5c-4 5-4 12 0 17M12 3.5c4 5 4 12 0 17"/>', 1.4),
   letters: svg('<path d="M3 8h5.5v8H3zM9.5 8H15v8H9.5zM16 8h5.5v8H16z"/><path d="m4.5 14.5 1.3-4.5 1.3 4.5M11 10v4.5h2.3M20 10.5c-2-1-2.7.2-2.7 1.8s1 2.5 2.7 1.7"/>', 1.1),
-  sudoku: svg('<path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/><path d="M5.5 5v2.3M11 11h2v1l-1.5 1.8M17 17h1.8M17 19h1.8"/>', 1.1),
-  kakuro: svg('<path d="M3 3h18v18H3zM3 9h18M9 3v18M15 9v12M9 15h12M3 3l6 6M9 3l6 6M3 9l6 6"/>', 1.1),
+  circle: svg('<circle cx="12" cy="12" r="2.6" fill="currentColor"/><circle cx="12" cy="3.6" r="1.9"/><circle cx="17.9" cy="6.1" r="1.9"/><circle cx="20.4" cy="12" r="1.9"/><circle cx="17.9" cy="17.9" r="1.9"/><circle cx="12" cy="20.4" r="1.9"/><circle cx="6.1" cy="17.9" r="1.9"/><circle cx="3.6" cy="12" r="1.9"/><circle cx="6.1" cy="6.1" r="1.9"/>', 1.2),
+  plot: svg('<path d="M3 20.5h18M12 20.5V10M12 13.5c-.2-4-3-6-7.5-6 .2 4 3 6 7.5 6zM12 10.5c.2-4.5 3-7 8-7-.2 4.5-3 7-8 7z"/>', 1.3),
+  jigsaw: svg('<path d="M4 8h4.2a2.5 2.5 0 1 1 4.6 0H17v4.2a2.5 2.5 0 1 1 0 4.6V21H4v-4.2a2.5 2.5 0 1 0 0-4.6z"/>', 1.6),
   quiz: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5c.2-3.3 5.3-3 5 .2-.2 2-2.5 2-2.5 4.3M12 17v.3"/>', 1.3),
   chart: svg('<path d="M3.5 3v17.5H21M6.5 16l4-5.5 3.5 3L20 6"/><circle cx="20" cy="6" r="1.6"/>', 1.4),
   globe: svg('<circle cx="12" cy="10.5" r="7.5"/><path d="M4.5 10.5h15M12 3c-3.5 4-3.5 11 0 15M12 3c3.5 4 3.5 11 0 15M8 21.5h8M12 18v3.5"/>', 1.2),

@@ -1,0 +1,30 @@
+/* The word games: Full Circle (js/words.js) and The Allotment (js/allotment.js) */
+.spell{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .08em;min-height:52px;margin:6px 0;text-align:center}
+.spell i{font:700 min(1.75rem,36px)/1.2 var(--label);font-style:normal;text-transform:uppercase}
+.spell.none{font:500 min(1rem,23px)/1.3 var(--body)}.spell .ok{font-weight:700;color:var(--good)}.spell .after{flex:1 0 100%;font-size:.88rem;line-height:1.3;color:var(--ink2)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three .btn{padding-inline:4px;font-size:min(1rem,21px)}
+.got-words{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}.got-words li{padding:4px 11px;border:1px solid var(--line2);border-radius:var(--br);background:var(--solid);font:600 1rem/1.35 var(--label)}
+.got-words .nine{background:var(--accent);border-color:var(--accent);color:var(--on)}.got-words .spare{border-style:dashed;color:var(--ink2)}
+
+.ladder p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font:500 min(.95rem,21px)/1.35 var(--label)}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}.steps3 i{height:9px;border:1.5px solid var(--ink);border-radius:var(--br);overflow:hidden}.steps3 u{display:block;height:100%;background:var(--accent)}
+.ring{position:relative;aspect-ratio:1;width:min(100%,23rem,max(252px,calc(100vh - 414px)));width:min(100%,23rem,max(252px,calc(100dvh - 414px)));margin:0 auto 10px;container-type:inline-size;touch-action:manipulation}
+.ring::before{content:'';position:absolute;inset:13.5%;border:2px solid var(--line2);border-radius:50%}
+.ring button{position:absolute;left:50%;top:50%;width:26.4%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:2px solid var(--line2);border-radius:50%;background:var(--solid);font:700 34px/1 var(--label);font-size:11.5cqw;text-transform:uppercase}
+.ring .hub{width:35%;background:var(--accent);border-color:var(--accent);color:var(--on);font-size:16cqw}
+.ring button:active{background:var(--raise)}.ring .hub:active{background:var(--accent);filter:brightness(.92)}
+.ring .used{border-style:dashed;color:var(--ink2);background:var(--raise)}.ring .hub.used{background:var(--solid);color:var(--link);border-color:var(--accent)}
+
+.clue{display:grid;gap:2px;margin-bottom:8px}.theme{font:var(--dw) 1.3rem/1.2 var(--display);letter-spacing:var(--dt)}.theme span{font:600 .88rem/1.3 var(--label);letter-spacing:0;color:var(--ink2)}.left{font:500 .92rem/1.35 var(--label);color:var(--ink2)}
+.allot{--e:3px solid var(--ink);position:relative;display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,24rem,max(276px,calc((100vh - 392px)*.857)));width:min(100%,24rem,max(276px,calc((100dvh - 392px)*.857)));margin:0 auto;border:2px solid var(--ink);background:var(--solid);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;container-type:inline-size}
+[data-look=archive] .allot,[data-look=glass] .allot{--e:3px solid var(--line2);border-color:var(--line2)}
+.allot button{aspect-ratio:1;padding:0;border:0 solid transparent;box-shadow:inset 0 0 0 .5px var(--line);background:none;font:700 24px/1 var(--label);font-size:8cqw;text-transform:uppercase;touch-action:none;cursor:pointer;display:grid;place-items:center}
+.allot button span{position:relative;z-index:2;pointer-events:none}
+.lines{position:absolute;inset:0;z-index:1;pointer-events:none}.lines svg{display:block;width:100%;height:100%}
+.lines polyline{fill:none;stroke:var(--ink);stroke-width:.07;stroke-linecap:round;stroke-linejoin:round;opacity:.3}.lines .way{stroke:var(--on);opacity:.45}.lines .now{stroke:var(--accent);stroke-width:.16;opacity:.45}
+.allot .bed{background:var(--soft);background:color-mix(in srgb,var(--good) 30%,var(--solid))}.allot .b1{background:color-mix(in srgb,var(--good) 17%,var(--solid))}.allot .b2{background:color-mix(in srgb,var(--ink) 15%,var(--solid))}
+.allot .path{background:var(--accent);color:var(--on)}
+.allot .et{border-top:var(--e)}.allot .er{border-right:var(--e)}.allot .eb{border-bottom:var(--e)}.allot .el{border-left:var(--e)}
+.allot .lit{box-shadow:inset 0 0 0 3px var(--accent);background:var(--soft)}.allot .on{background:var(--pick);box-shadow:inset 0 0 0 2px var(--accent)}.allot .tip{box-shadow:inset 0 0 0 4px var(--accent)}
+.allot :focus-visible{outline-offset:-5px}
+.allotment .pop{margin-bottom:16px}
