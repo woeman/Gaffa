@@ -30,6 +30,7 @@ const INTERESTS = {
   engineering: ['Engineering', 'A fact or a puzzle of the trade each day'],
   words: ['Words', 'Word of the day and idiom of the day'],
   facts: ['Fun facts', 'A new one each day'],
+  books: ['Books', 'One a week, with a thinker to go with it'],
   waffle: ['Corporate waffle', 'Office speak, unkindly translated'],
   puzzles: ['Puzzles', 'Five Letters, Full Circle and The Allotment'],
   quizzes: ['Quizzes', 'Five questions, capitals and The Deep'],
@@ -45,7 +46,7 @@ const DEFAULTS = { done: false, name: '', teams: ['LIV', 'NEW', 'HUL', 'WRE'], p
 let S = structuredClone(DEFAULTS);
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 // An interest added after someone set up their page starts switched on, once. After that their choice stands.
-for (const k of Object.keys(INTERESTS)) if (!(S.known || Object.keys(INTERESTS).filter(x => x !== 'insurance' && x !== 'football')).includes(k) && !S.picks.includes(k)) S.picks[k === 'football' ? 'push' : 'unshift'](k);
+for (const k of Object.keys(INTERESTS)) if (!(S.known || Object.keys(INTERESTS).filter(x => x !== 'insurance' && x !== 'football' && x !== 'books')).includes(k) && !S.picks.includes(k)) S.picks[k === 'football' ? 'push' : 'unshift'](k);
 S.known = Object.keys(INTERESTS);
 // Boards left over from Sudoku and Kakuro, which have gone. Their points and the run stay.
 for (const k of ['sud6', 'sud9', 'kak']) delete S.games.shelf?.[k]; delete S.games.sudN;

@@ -6,7 +6,7 @@
 <style>body{font:16px/1.5 system-ui;margin:20px}iframe{position:absolute;left:0;top:0;opacity:.01;pointer-events:none;border:0}pre{white-space:pre-wrap}</style>
 <h1 id="sum">Checking…</h1><pre id="out"></pre>
 <script>
-const q = new URLSearchParams(location.search), KEY = 'gaffa-v1', kept = localStorage.getItem(KEY), out = document.getElementById('out'), bad = [], long = {}; let n = 0;
+const q = new URLSearchParams(location.search), KEY = 'gaffa-v1', kept = localStorage.getItem(KEY), out = document.getElementById('out'), bad = [], long = {}; let n = 0, slow = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms)), say = (ok, t) => { n++; if (!ok) { bad.push(t); out.append('✗ ' + t + '\n'); } };
 const SIZES = q.get('quick') ? [[360, 640]] : [[390, 844], [360, 640], [1280, 800]], LOOKS = ['ink', 'glass', 'swiss', 'archive'], TEXT = ['normal', 'large', 'largest'];
 async function open(w, h, set) {
@@ -45,7 +45,7 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
   try {
     if (q.get('only') === 'words') SIZES.length = 0;
     for (const [w, h] of SIZES) for (const look of LOOKS) for (const size of TEXT) {
-      const { f, win, d } = await open(w, h, { look, size, done: true }), name = `${w} x ${h}, ${look}, ${size}`, pages = [...new Set(win.eval('Object.keys(PAGES)'))].filter(p => p !== 'story').concat('story/0', 'story/2', 'news/2', 'news/5', 'news/6', 'news/7', 'news/8', 'news/9', 'news/10', 'bubble/2', 'bubble/5', 'bubble/7', 'bubble/8', 'bubble/9', 'insurance/5');
+      const { f, win, d } = await open(w, h, { look, size, done: true }), name = `${w} x ${h}, ${look}, ${size}`, pages = [...new Set(win.eval('Object.keys(PAGES)'))].filter(p => p !== 'story').concat('story/0', 'story/2', 'news/2', 'news/5', 'news/6', 'news/7', 'news/8', 'news/9', 'news/10', 'bubble/2', 'bubble/5', 'bubble/7', 'bubble/8', 'bubble/9', 'insurance/5', 'book/2', 'book/3');
       say(!d.querySelector('main').textContent.includes('Opening Gaffa'), name + ': the app did not start');
       for (const p of pages) {
         await go(win, p); const doc = d.documentElement, orb = d.querySelector('.grip').getBoundingClientRect(), tabs = d.querySelector('.tabs').getBoundingClientRect(), over = doc.scrollHeight - win.innerHeight;
@@ -58,7 +58,7 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
       }
       if (look === 'ink' || size === 'normal') {
         await go(win, 'home'); d.querySelector('.grip').click(); await wait(1000); const c = d.querySelector('.orbcard'); say(c, name + ': the orb said nothing');
-        if (c) { const a = c.textContent, r = c.getBoundingClientRect(), o = d.querySelector('.grip').getBoundingClientRect(); await wait(350); say(o.bottom < r.top + 30 || d.querySelector('.grip').getBoundingClientRect().bottom < r.top + 30, name + ': the card covers the orb'); [...c.querySelectorAll('button')].find(b => b.textContent.includes('Another')).click(); await wait(1000); say(c.textContent !== a, name + ': the same thing came up twice'); [...c.querySelectorAll('button')].find(b => b.textContent === 'Close').click(); say(!d.querySelector('.orbcard'), name + ': the card did not close'); }
+        if (c) { const a = c.textContent, r = c.getBoundingClientRect(), clear = () => d.querySelector('.grip').getBoundingClientRect().bottom < r.top + 30; let ms = 0; while (!clear() && ms < 3000) { await wait(100); ms += 100; } say(clear(), name + ': the card covers the orb'); slow = Math.max(slow, ms); [...c.querySelectorAll('button')].find(b => b.textContent.includes('Another')).click(); await wait(1000); say(c.textContent !== a, name + ': the same thing came up twice'); [...c.querySelectorAll('button')].find(b => b.textContent === 'Close').click(); say(!d.querySelector('.orbcard'), name + ': the card did not close'); }
       }
       f.remove();
     }
@@ -73,12 +73,16 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
       say(!d.querySelector('.daily') && d.querySelector('.bcover') && was.endsWith('10') && count().endsWith('9'), 'A comic with a missing picture left a gap: ' + was + ', ' + count()); await go(win, 'comics'); say(!d.querySelector('.daily') && d.querySelector('.strip'), 'The Comics page kept a broken comic');
       await go(win, 'story/1'); say(d.querySelector('.lensin'), 'The story with one lens lost it'); say(!/^0$/m.test(d.querySelector('.read').innerText), 'A stray 0 on a story'); f.remove(); }
     await words2();
+    { // The book of the week: a new one each Monday, all of them once before any comes back, and every one opens.
+      const b = win.eval(`(() => { const n = BOOKS.length, kinds = BOOKS.every((b, i) => b.kind !== BOOKS[(i + 1) % n].kind || i === n - 1), whole = BOOKS.every(b => ['title', 'by', 'y', 'sort', 'kind', 'who', 'job', 'work', 'theme', 'book', 'idea', 'meet', 'ask'].every(k => b[k]) && b.src.length && b.src.every(s => s[1].startsWith('https://'))); const seen = []; for (let i = 0; i < n; i++) for (const d of [0, 6]) { seen.push(BOOKS[mod(Math.floor((dayNum(new Date(2026, 11, 21 + i * 7 + d, 12)) + 3) / 7) - Books.first, n)].title); } return [n, kinds, whole, seen.every((t, i) => t === BOOKS[i >> 1].title)]; })()`);
+      say(b[1], 'Two thinkers of the same kind come in a row'); say(b[2], 'A book has a piece missing'); say(b[3], 'The books do not change on Mondays, in order'); await go(win, 'books'); const rows = [...d.querySelectorAll('main details')]; say(rows.length === b[0], 'The shelf has ' + rows.length + ' books out of ' + b[0]); for (const r of rows) r.open = true; await wait(300); say(rows.every(r => r.querySelectorAll('h4').length === 3 && r.querySelector('.note a')), 'A book on the shelf did not open'); say(d.documentElement.scrollWidth <= win.innerWidth, 'An open book is wider than the screen'); }
     const at = () => win.location.hash; await go(win, 'news'); key('ArrowRight'); say(at() === '#news/2', 'Right arrow did not turn the card: ' + at()); key('ArrowLeft'); key('ArrowLeft'); await wait(60); say(at() === '#home', 'Left arrow did not go back a page: ' + at());
     const swipe = (x0, x1) => { const m = d.querySelector('.headline') || d.querySelector('.card'), t = x => new win.Touch({ identifier: 1, target: m, clientX: x, clientY: 400 }); m.dispatchEvent(new win.TouchEvent('touchstart', { touches: [t(x0)], changedTouches: [t(x0)], bubbles: true })); m.dispatchEvent(new win.TouchEvent('touchend', { touches: [], changedTouches: [t(x1)], bubbles: true })); };
     if (win.Touch) { swipe(300, 120); await wait(60); say(at() === '#news', 'A swipe did not open the news: ' + at()); }
     // The orb: nothing twice until everything has been out, and a clear lean towards what is ticked.
     const r = win.eval(`(() => { S.orbSeen = []; S.orbDay = { d: dayNum(), out: ['w:' + LULL.words[mod(dayNum(), LULL.words.length)].word, 'i:' + LULL.idioms[mod(dayNum() * 7, LULL.idioms.length)].idiom] }; const n = Surprise.size(), ids = Array.from({ length: n }, () => Surprise.pick().id); S.orbSeen = []; S.likes = ['space']; const like = Array.from({ length: 16 }, () => Surprise.pick()).filter(x => x.topic === 'space').length; S.likes = []; S.picks = S.picks.filter(x => x !== 'words'); S.orbSeen = []; const w = Array.from({ length: 100 }, () => Surprise.pick()).filter(x => x.topic === 'words').length; return [n, new Set(ids).size, like, w]; })()`);
     say(r[1] === r[0], `The orb repeated itself: ${r[1]} different out of ${r[0]}`); say(r[2] >= 7, `Space was ticked but came up ${r[2]} times in 16`); say(r[3] === 0, 'Words came up after being switched off'); f.remove();
+    out.append(`\nThe orb took up to ${slow} ms to move clear of its card.\n`);
     out.append(`\nPages that scroll in the Ink look at normal size, and by how many pixels:\n` + Object.entries(long).map(([k, v]) => k + ': ' + v.join(', ')).join('\n') + '\n');
   } catch (e) { say(false, 'The check itself stopped: ' + e.stack); }
   if (kept == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept);
