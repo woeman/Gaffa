@@ -37,6 +37,7 @@ A phone-sized morning app. It opens on a big orb with the day's headline under i
 
 - `js/data-insurance.js` holds the insurance page: famous losses, odd policies, history, a quiz, trade words and made-up sites to look over. Every real item keeps its source beside it. `serious: true` means people were hurt or killed, so it is told without jokes. Nothing from the news or the insurance pages goes in the orb.
 - `js/data-daily.js` holds the daily cards and quizzes. `docs/daily-sources.md` has the source of each newer one.
+- `js/data-books.js` holds the book of the week: 26 books, each with an economist, a philosopher, a psychologist or another thinker who fits it. `js/books.js` shows them, `css/books.css` styles them and `docs/book-sources.md` has the sources. A new one comes out each Monday, by the phone's clock, starting with the week of 21 December 2026, and after the last it goes back to the first. Add new books at the end, so the order of the others does not move.
 - `js/comics.js` holds the comics. A strip that lists three pictures in `art` (saved as `art/comics/<strip id>/1.webp` to `3.webp`, 1080 by 930, no lettering) shows them with its words as real text. Without pictures it shows a stand-in drawing.
 - `js/radio.js` and `music/` are the radio: eight slow instrumentals, off until turned on. Credits are in `music/CREDITS.md`.
 - Scores, notes, names and pictures stay on the phone that uses it. Never commit personal notes or API keys here.
