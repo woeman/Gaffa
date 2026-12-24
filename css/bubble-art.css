@@ -1,0 +1,19 @@
+/* Bubble Gauge drawings, shared by Lull and Gaffa. Layout is in each app's own styles. */
+.bb-title{display:block;width:100%;max-width:640px;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bb-svg{display:block;width:100%;height:auto;overflow:visible}
+.bb-l,.bb-d,.bb-needle{transform-box:fill-box;transform-origin:center}
+.bb-l{animation:bb-fill .7s cubic-bezier(.3,1.7,.5,1) calc(var(--n)*55ms) both,bb-bob 5s ease-in-out calc(var(--n)*-.7s) infinite}
+.bb-d{animation:bb-rise 6s ease-in-out calc(var(--n)*-1.3s) infinite}
+.is-pop .bb-l{animation:bb-pop 1.5s cubic-bezier(.3,1.5,.5,1) calc(var(--n)*60ms) both}
+.is-pop .bb-d{animation:bb-pop 1.3s calc(var(--n)*90ms) both}
+@keyframes bb-fill{from{transform:scale(.2);opacity:0}}
+@keyframes bb-bob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes bb-rise{0%,100%{translate:0 3px}50%{translate:2px -6px}}
+@keyframes bb-pop{0%{transform:scale(1);opacity:1}12%{transform:scale(1.35);opacity:1}18%{transform:scale(1.6);opacity:0}45%{transform:scale(.1);opacity:0}100%{transform:scale(1);opacity:1}}
+.bb-dial{display:block;width:100%;height:auto;overflow:visible}
+.bb-needle{transform-box:view-box;transform-origin:50px 50px;transform:rotate(var(--turn));animation:bb-swing 1s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes bb-swing{from{transform:rotate(-88deg)}}
+.bb-term{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;text-decoration:underline dotted 2px;text-underline-offset:4px;text-decoration-color:var(--bb-mark,currentColor);cursor:help}
+.bb-term[aria-expanded=true]{text-decoration-style:solid}
+.bb-term:focus-visible,.bb-title:focus-visible{outline:3px solid var(--bb-mark,currentColor);outline-offset:3px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){.bb-l,.bb-d,.bb-needle,.is-pop .bb-l,.is-pop .bb-d{animation:none!important}}

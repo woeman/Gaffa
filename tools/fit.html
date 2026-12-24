@@ -18,7 +18,7 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
 (async () => {
   try {
     for (const [w, h] of SIZES) for (const look of LOOKS) for (const size of TEXT) {
-      const { f, win, d } = await open(w, h, { look, size, done: true }), name = `${w} x ${h}, ${look}, ${size}`, pages = [...new Set(win.eval('Object.keys(PAGES)'))].filter(p => p !== 'story').concat('story/0', 'story/2', 'news/2', 'news/5', 'news/6', 'insurance/5');
+      const { f, win, d } = await open(w, h, { look, size, done: true }), name = `${w} x ${h}, ${look}, ${size}`, pages = [...new Set(win.eval('Object.keys(PAGES)'))].filter(p => p !== 'story').concat('story/0', 'story/2', 'news/2', 'news/5', 'news/6', 'news/7', 'bubble/2', 'bubble/5', 'bubble/7', 'bubble/8', 'bubble/9', 'insurance/5');
       say(!d.querySelector('main').textContent.includes('Opening Gaffa'), name + ': the app did not start');
       for (const p of pages) {
         await go(win, p); const doc = d.documentElement, orb = d.querySelector('.grip').getBoundingClientRect(), tabs = d.querySelector('.tabs').getBoundingClientRect(), over = doc.scrollHeight - win.innerHeight;
@@ -43,7 +43,7 @@ const go = async (win, p) => { win.location.hash = p; await wait(60); };
     for (const z of TEXT) for (const w of [390, 360]) await words(z, w);
     { // A comic picture that will not load: the comic goes, the page closes up and the prices follow the stories.
       const { f, win, d } = await open(390, 844, { look: 'ink', done: true }), count = () => d.querySelector('.pager [role]').textContent; await go(win, 'news/5'); await wait(400); const was = count(), i = d.querySelector('.daily img'); say(i, 'The comic is not after the stories'); i?.dispatchEvent(new win.Event('error')); await wait(60);
-      say(!d.querySelector('.daily') && d.querySelector('.nums') && was.endsWith('8') && count().endsWith('7'), 'A comic with a missing picture left a gap: ' + was + ', ' + count()); await go(win, 'comics'); say(!d.querySelector('.daily') && d.querySelector('.strip'), 'The Comics page kept a broken comic');
+      say(!d.querySelector('.daily') && d.querySelector('.nums') && was.endsWith('9') && count().endsWith('8'), 'A comic with a missing picture left a gap: ' + was + ', ' + count()); await go(win, 'comics'); say(!d.querySelector('.daily') && d.querySelector('.strip'), 'The Comics page kept a broken comic');
       await go(win, 'story/1'); say(d.querySelector('.lensin'), 'The story with one lens lost it'); say(!/^0$/m.test(d.querySelector('.read').innerText), 'A stray 0 on a story'); f.remove(); }
     const at = () => win.location.hash; await go(win, 'news'); key('ArrowRight'); say(at() === '#news/2', 'Right arrow did not turn the card: ' + at()); key('ArrowLeft'); key('ArrowLeft'); await wait(60); say(at() === '#home', 'Left arrow did not go back a page: ' + at());
     const swipe = (x0, x1) => { const m = d.querySelector('.headline') || d.querySelector('.card'), t = x => new win.Touch({ identifier: 1, target: m, clientX: x, clientY: 400 }); m.dispatchEvent(new win.TouchEvent('touchstart', { touches: [t(x0)], changedTouches: [t(x0)], bubbles: true })); m.dispatchEvent(new win.TouchEvent('touchend', { touches: [], changedTouches: [t(x1)], bubbles: true })); };

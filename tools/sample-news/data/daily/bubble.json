@@ -1,0 +1,442 @@
+{
+  "v": 1,
+  "dateISO": "2026-12-24",
+  "stage": "wobble",
+  "name": "Wobble",
+  "line": "Stretched, and some air is getting out.",
+  "next": "Two gauges are losing air: Funding and Loans. Two more would make it a shakeout.",
+  "counts": {
+    "puffed": 5,
+    "leaking": 2,
+    "read": 10,
+    "of": 10
+  },
+  "track": [
+    {
+      "id": "calm",
+      "name": "Calm",
+      "means": "Few gauges are puffed up and few are losing air."
+    },
+    {
+      "id": "frenzy",
+      "name": "Frenzy",
+      "means": "Three or more gauges are puffed up, and no more than one is losing air."
+    },
+    {
+      "id": "wobble",
+      "name": "Wobble",
+      "means": "Three or more gauges are puffed up, and two or three are losing air."
+    },
+    {
+      "id": "shakeout",
+      "name": "Shakeout",
+      "means": "Four or more gauges are losing air."
+    },
+    {
+      "id": "settling",
+      "name": "Settling",
+      "means": "No more than two gauges are puffed up, and two or three are losing air."
+    }
+  ],
+  "gauges": [
+    {
+      "id": "spending",
+      "name": "Spending",
+      "about": "What the four biggest tech companies spend on building",
+      "colour": "amber",
+      "label": "Watch",
+      "today": {
+        "text": "Between July and September, Microsoft, Alphabet, Amazon and Meta spent US$1.15 on buildings and equipment for every dollar of cash their businesses made. The rest has to come from savings or new money. Only Microsoft has trimmed its plan for 2026, and it blamed late deliveries.",
+        "by": "ai"
+      },
+      "links": [],
+      "puffed": {
+        "q": "Is it puffed up?",
+        "rule": "Yes when the four spend more on building than the cash their businesses make after running costs.",
+        "yes": true,
+        "say": "Microsoft, Alphabet, Amazon and Meta spent US$201.9 billion on buildings and equipment. After running costs, their businesses made US$175.5 billion in cash.",
+        "when": "July to September 2026",
+        "sources": [
+          {
+            "name": "Microsoft",
+            "link": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm"
+          },
+          {
+            "name": "Alphabet",
+            "link": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm"
+          },
+          {
+            "name": "Amazon",
+            "link": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/"
+          },
+          {
+            "name": "Meta",
+            "link": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx"
+          }
+        ]
+      },
+      "leak": {
+        "q": "Is air coming out?",
+        "rule": "Yes when two or more of the four cut their plans, or one cuts by a tenth or more.",
+        "yes": false,
+        "say": "One of the four has trimmed its plan for 2026. Microsoft went from about US$175 billion to about US$170 billion and blamed late deliveries.",
+        "when": "plans given in October 2026",
+        "sources": [
+          {
+            "name": "Microsoft",
+            "link": "https://www.microsoft.com/en-us/investor/events/fy-2027/earnings-fy-2027-q1"
+          },
+          {
+            "name": "FourWeekMBA, on the July and October plans",
+            "link": "https://fourweekmba.com/ai-big-tech-and-spacex-guide-q4-capex-up-to-270b-above-q3/"
+          }
+        ]
+      },
+      "other": {
+        "say": "Microsoft says customers still want more than it can supply.",
+        "when": "28 October 2026",
+        "name": "Microsoft",
+        "link": "https://www.microsoft.com/en-us/investor/events/fy-2027/earnings-fy-2027-q1"
+      },
+      "word": {
+        "term": "Capex",
+        "means": "Short for capital expenditure: money spent on things that last, such as buildings, chips and power gear."
+      },
+      "past": null
+    },
+    {
+      "id": "chips",
+      "name": "Chips",
+      "about": "What Nvidia, the main maker of AI chips, is selling",
+      "colour": "amber",
+      "label": "Watch",
+      "today": {
+        "text": "New US export rules have cancelled some orders, and the chips are turning up secondhand. Thomas Malthus warned of a glut, when more is made than people will buy at a good price. This one started with a rule, not with buyers losing interest. In November Nvidia still expected its next quarter to beat its last.",
+        "by": "ai"
+      },
+      "links": [
+        {
+          "kind": "story",
+          "id": "tech",
+          "title": "Nvidia chip glut hits resale market after US export curbs",
+          "from": "Guardian Australia business",
+          "dateISO": "2026-12-24"
+        }
+      ],
+      "puffed": {
+        "q": "Is it puffed up?",
+        "rule": "Yes when a few very large buyers make up more than a third of Nvidia's sales.",
+        "yes": true,
+        "say": "Three buyers made up 36% of Nvidia's sales.",
+        "when": "Nvidia's quarter to 25 October 2026",
+        "sources": [
+          {
+            "name": "Nvidia",
+            "link": "https://s201.q4cdn.com/141608511/files/doc_financials/2027/Q327/Supplemental-Financial-Information-NVDA-2027-Q3.pdf"
+          }
+        ]
+      },
+      "leak": {
+        "q": "Is air coming out?",
+        "rule": "Yes when Nvidia expects to sell less next quarter than it did last quarter.",
+        "yes": false,
+        "say": "Nvidia sold US$115.8 billion and expects about US$130 billion next, in a quarter that is one week longer.",
+        "when": "Nvidia's quarter to 25 October 2026",
+        "sources": [
+          {
+            "name": "Nvidia",
+            "link": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027"
+          }
+        ]
+      },
+      "other": {
+        "say": "Nvidia's sales were 103% higher than a year earlier.",
+        "when": "quarter to 25 October 2026",
+        "name": "Nvidia",
+        "link": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027"
+      },
+      "word": {
+        "term": "Guidance",
+        "means": "A company's own forecast of what it will sell next. A forecast below the last result is an early sign of trouble."
+      },
+      "past": null
+    },
+    {
+      "id": "funding",
+      "name": "Funding",
+      "about": "The money investors put into AI companies",
+      "colour": "red",
+      "label": "Warning",
+      "today": {
+        "text": "The worried reading: in December OpenAI was reported to have cut its latest round from US$30 billion to as much as US$20 billion. The calm one: Anthropic's listing in November was the largest on record. John Maynard Keynes would see judges in a beauty contest, each guessing who the others will pick.",
+        "by": "ai"
+      },
+      "links": [],
+      "puffed": {
+        "q": "Is it puffed up?",
+        "rule": "Yes when AI takes more than half of all the money going into young companies.",
+        "yes": true,
+        "say": "AI companies took about US$37 billion of the US$50 billion that investors put into young companies worldwide.",
+        "when": "November 2026",
+        "sources": [
+          {
+            "name": "Crunchbase News",
+            "link": "https://news.crunchbase.com/venture/november-2026-global-startup-funding-anthropic-ipo-numbers/"
+          }
+        ]
+      },
+      "leak": {
+        "q": "Is air coming out?",
+        "rule": "Yes when a leading AI lab has to cut the size or price of its latest fundraising.",
+        "yes": true,
+        "say": "OpenAI cut its latest round from US$30 billion to as much as US$20 billion, and its asking price from at least US$1.4 trillion to US$1.25 trillion.",
+        "when": "reported 1 December 2026",
+        "sources": [
+          {
+            "name": "CoinDesk, citing the Financial Times",
+            "link": "https://www.coindesk.com/markets/2026/12/01/openai-struggles-to-close-usd20-billion-round-after-cutting-valuation"
+          },
+          {
+            "name": "Fortune",
+            "link": "https://fortune.com/2026/12/16/openai-struggles-to-close-funding-round-investors-anthropic-ipo/"
+          }
+        ]
+      },
+      "other": {
+        "say": "Anthropic raised US$81.3 billion when it listed on the share market, the largest listing on record.",
+        "when": "November 2026",
+        "name": "Reuters",
+        "link": "https://en.prothomalo.com/corporate/global/ql4k7h6w6p"
+      },
+      "word": {
+        "term": "Valuation",
+        "means": "What investors agree a whole company is worth when they buy a slice of it. It is a price people accept, not money in the bank."
+      },
+      "past": null
+    },
+    {
+      "id": "loans",
+      "name": "Loans",
+      "about": "The borrowing behind AI data centres",
+      "colour": "red",
+      "label": "Warning",
+      "today": {
+        "text": "Lenders charge extra when they are unsure of being paid back. For Oracle, that extra has more than doubled since June. Hyman Minsky's test was whether a borrower can pay from what it earns, or has to borrow more. Oracle has to raise money, but the wider loan market is still calm.",
+        "by": "ai"
+      },
+      "links": [
+        {
+          "kind": "story",
+          "id": "tech",
+          "title": "Nvidia chip glut hits resale market after US export curbs",
+          "from": "Guardian Australia business",
+          "dateISO": "2026-12-24"
+        },
+        {
+          "kind": "market",
+          "id": "us10y",
+          "title": "US 10-year yield: 5.03%, above its year average of 4.58%",
+          "from": "US Department of the Treasury",
+          "dateISO": "2026-12-23"
+        }
+      ],
+      "puffed": {
+        "q": "Is it puffed up?",
+        "rule": "Yes when Oracle, the big builder that leans most on borrowing, spends more than the cash its business makes.",
+        "yes": true,
+        "say": "Oracle, which builds data centres for AI firms, spent US$24.4 billion more than its business made in cash, and is raising money to cover it.",
+        "when": "Oracle's quarter to 30 November 2026",
+        "sources": [
+          {
+            "name": "Oracle",
+            "link": "https://www.oracle.com/news/announcement/q2fy27-earnings-release-2026-12-14/"
+          }
+        ]
+      },
+      "leak": {
+        "q": "Is air coming out?",
+        "rule": "Yes when the extra interest Oracle pays has risen by half or more in about six months.",
+        "yes": true,
+        "say": "The extra interest on Oracle's 10-year debt, its credit spread, went from about 1.6 points to about 3.56 points.",
+        "when": "June to 18 December 2026",
+        "sources": [
+          {
+            "name": "Macro Roundup, summarising The Wall Street Journal",
+            "link": "https://www.edwardconard.com/macro-roundup/warning-signs-in-ai-debt-are-making-stock-investors-nervous/"
+          }
+        ]
+      },
+      "other": {
+        "say": "The wider loan market is calm. The Chicago Fed's credit index was 0.008, where zero is average and higher means tighter.",
+        "when": "week to 11 December 2026",
+        "name": "Federal Reserve Bank of Chicago, via FRED",
+        "link": "https://fred.stlouisfed.org/series/NFCICREDIT"
+      },
+      "word": {
+        "term": "Credit spread",
+        "means": "The extra interest a borrower pays on top of what the US government pays. When it widens, lenders are more worried about being paid back."
+      },
+      "past": null
+    },
+    {
+      "id": "sales",
+      "name": "Sales",
+      "about": "What the AI labs earn, set against what is being spent",
+      "colour": "amber",
+      "label": "Watch",
+      "today": {
+        "text": "If AI sales never catch up with the building, shareholders and lenders would lose first. People who only use a chatbot would not. The two biggest labs sold at a pace of about US$131 billion a year by November, which is 16% of what the big four are spending on building.",
+        "by": "ai"
+      },
+      "links": [],
+      "puffed": {
+        "q": "Is it puffed up?",
+        "rule": "Yes when the two biggest AI labs sell less than a quarter of what the big four spend on building.",
+        "yes": true,
+        "say": "OpenAI and Anthropic together sell at a pace of about US$131 billion a year. The big four are building at a pace of about US$808 billion a year.",
+        "when": "sales pace in October and November 2026, spending July to September 2026",
+        "sources": [
+          {
+            "name": "Fortune",
+            "link": "https://fortune.com/2026/12/16/openai-struggles-to-close-funding-round-investors-anthropic-ipo/"
+          },
+          {
+            "name": "Reuters, on The Wall Street Journal's OpenAI report",
+            "link": "https://whbl.com/2026/12/03/openai-trails-internal-fourth-quarter-revenue-targets-wsj-reports/"
+          }
+        ]
+      },
+      "leak": {
+        "q": "Is air coming out?",
+        "rule": "Yes when the two labs' combined sales grow by less than a tenth in about three months.",
+        "yes": false,
+        "say": "Their combined pace is up from about US$105 billion in August. OpenAI, though, was reported flat at about US$50 billion from the end of September to the end of November.",
+        "when": "August to November 2026",
+        "sources": [
+          {
+            "name": "Epoch AI",
+            "link": "https://epoch.ai/gradient-updates/an-update-on-ais-most-important-number"
+          },
+          {
+            "name": "Reuters, on The Wall Street Journal's OpenAI report",
+            "link": "https://whbl.com/2026/12/03/openai-trails-internal-fourth-quarter-revenue-targets-wsj-reports/"
+          }
+        ]
+      },
+      "other": {
+        "say": "This leaves out AI sold inside big tech's own products, which they don't report separately. Google Cloud's sales rose 103% in a year.",
+        "when": "July to September 2026",
+        "name": "Alphabet",
+        "link": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm"
+      },
+      "word": {
+        "term": "Run rate",
+        "means": "The latest month's sales times twelve. It shows the pace, not a year that has really happened."
+      },
+      "past": null
+    }
+  ],
+  "takeaway": {
+    "text": "AI looks stretched, and the first air is coming out, but this is not a shakeout. All five gauges are puffed up. Only the two about raising money are slipping, so the pinch is on whoever needs other people's cash. Carlota Perez says a rush of overbuilding comes first and the years when most people gain come after. Watch for two things next: big tech cutting its building plans, and Nvidia expecting lower sales.",
+    "by": "ai"
+  },
+  "economists": [
+    {
+      "name": "Thomas Malthus",
+      "years": "1766 to 1834",
+      "says": "Thomas Malthus warned of a glut: more goods made than people will buy at a price that pays.",
+      "link": "https://en.wikipedia.org/wiki/General_glut"
+    },
+    {
+      "name": "John Maynard Keynes",
+      "years": "1883 to 1946",
+      "says": "John Maynard Keynes likened markets to a beauty contest where you win by guessing who the other judges will pick.",
+      "link": "https://www.chicagobooth.edu/review/keyness-beauty-contest"
+    },
+    {
+      "name": "Hyman Minsky",
+      "years": "1919 to 1996",
+      "says": "Hyman Minsky sorted borrowers into three: those who can repay in full, those who can only cover the interest, and those who must borrow more or sell something to cover either.",
+      "link": "https://levyweb.bard.edu/wp-content/uploads/2024/02/wp74.pdf"
+    },
+    {
+      "name": "Carlota Perez",
+      "years": "born 1939",
+      "says": "Carlota Perez says a new technology goes through a rush of overbuilding first, and the years when most people gain from it come after.",
+      "link": "https://www.irishtimes.com/business/2025/08/23/brace-for-a-crash-before-the-golden-age-of-ai"
+    }
+  ],
+  "terms": [
+    {
+      "term": "FRED",
+      "match": "\\bFRED\\b",
+      "means": "A free website of economic figures run by the Federal Reserve Bank of St. Louis, a branch of America's central bank. Anyone can look things up on it."
+    },
+    {
+      "term": "Chicago Fed's credit index",
+      "match": "Chicago Fed's credit index",
+      "means": "A weekly score for how easy it is to borrow in the US. Zero is the long-run average. Above zero means loans are harder to get than usual."
+    },
+    {
+      "term": "Credit spread",
+      "match": "credit spreads?",
+      "means": "The extra interest a borrower pays on top of what the US government pays. Wider means lenders are more worried."
+    },
+    {
+      "term": "Points",
+      "match": "\\d points?",
+      "means": "Percentage points. If a loan goes from 5% to 6%, that is up one point."
+    },
+    {
+      "term": "Capex",
+      "match": "capex|capital expenditure",
+      "means": "Money spent on things that last, such as buildings, chips and power gear."
+    },
+    {
+      "term": "Data centres",
+      "match": "data ?cent(?:re|er)s?",
+      "means": "Warehouses full of computers. AI runs in them, and they use a great deal of power."
+    },
+    {
+      "term": "Round",
+      "match": "latest round|funding rounds?|fundraising",
+      "means": "One go at raising money, when a company sells new shares to investors."
+    },
+    {
+      "term": "Listing",
+      "match": "listed on the share market|listing|share sale",
+      "means": "When a company first sells its shares to the public. Also called a float or an IPO."
+    },
+    {
+      "term": "Pace",
+      "match": "sell at a pace|combined pace|current pace|run rate",
+      "means": "The latest month's sales times twelve. It shows the speed now, not a full year."
+    },
+    {
+      "term": "Glut",
+      "match": "gluts?",
+      "means": "Too much of something for sale, so the price tends to fall."
+    },
+    {
+      "term": "Government debt",
+      "match": "US government debt|government bonds?",
+      "means": "Loans to the US government. They are treated as about the safest there are, so other loans are compared with them."
+    },
+    {
+      "term": "US 10-year yield",
+      "match": "10-year yield",
+      "means": "The interest the US government pays to borrow for ten years. Many other interest rates move with it."
+    },
+    {
+      "term": "Quarter",
+      "match": "(?:September|last|next|this) quarter|quarter to",
+      "means": "Three months. Large companies report their results every quarter."
+    },
+    {
+      "term": "Bonds",
+      "match": "bondholders?|bonds?",
+      "means": "Loans that can be bought and sold. Whoever holds the bond is owed the money."
+    }
+  ],
+  "changed": []
+}
