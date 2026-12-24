@@ -20,11 +20,13 @@ const Front = (() => {
   // Lull's eight lenses: ways of reading the same story. Some stories have none.
   const LENS = { spectrum: ['Spectrum', 'How it looks from the political left through to the right'], prism: ['Prism', 'How seven famous economists might see it'], ethos: ['Ethos', 'The rights and wrongs of it'], signal: ['Signal', 'What changed, and who feels it next'], macro: ['Macro', 'The wider economy'], geopol: ['Geopol', 'Who has power here, and what they want'], game: ['Game', 'What happens if each side cooperates, or does not'], behav: ['Behav', 'The habits of mind at work'] };
   const WHO = { Smith: 'Adam Smith', Marx: 'Karl Marx', Keynes: 'John Maynard Keynes', Hayek: 'Friedrich Hayek', Friedman: 'Milton Friedman', North: 'Douglass North', Buchanan: 'James Buchanan' };
+  // When a lens has nothing to add, Lull says so in one set line. That line is left out here, and a lens with nothing else goes with it.
+  const QUIET = /^this story doesn.t say much through this lens\.?$/i, heard = (x, max) => { const t = words(x, max); return QUIET.test(t) ? '' : t; };
   function readLenses(s) {
     const fw = s.frameworks && typeof s.frameworks === 'object' ? s.frameworks : {}, all = Object.keys(LENS).map(id => {
-      const p = fw[id]?.positions, views = p && typeof p === 'object' ? Object.entries(p).slice(0, 8).map(([k, v]) => [words(k, 40), words(Array.isArray(v) ? v.filter(x => typeof x === 'string').join(' ') : v, 1500)]).filter(x => x[0] && x[1]) : [];
-      return { id, sum: words(fw[id]?.summary, 600), views, misses: words(fw[id]?.misses, 600) }; }).filter(x => x.views.length || x.sum || x.misses);
-    const sp = s.spotlight, id = words(sp?.lens, 20).toLowerCase(), text = words(Array.isArray(sp?.text) ? sp.text.join(' ') : sp?.text, 900);
+      const p = fw[id]?.positions, views = p && typeof p === 'object' ? Object.entries(p).slice(0, 8).map(([k, v]) => [words(k, 40), heard(Array.isArray(v) ? v.filter(x => typeof x === 'string').join(' ') : v, 1500)]).filter(x => x[0] && x[1]) : [];
+      return { id, sum: heard(fw[id]?.summary, 600), views, misses: heard(fw[id]?.misses, 600) }; }).filter(x => x.views.length || x.sum || x.misses);
+    const sp = s.spotlight, id = words(sp?.lens, 20).toLowerCase(), text = heard(Array.isArray(sp?.text) ? sp.text.join(' ') : sp?.text, 900);
     return { all, spot: Object.hasOwn(LENS, id) && text ? { id, who: words(sp.position, 40), text, fits: words(sp.fits, 400) } : null };
   }
   function readStory(s, first) {
@@ -107,7 +109,7 @@ const Front = (() => {
   // The story's main lens stands open, and a menu underneath swaps in any of the others. One view is open and the rest are a tap away, since seven at once is a very long page.
   function lenses(s) {
     const { all = [], spot = null } = s.lens || {}; if (!all.length && !spot) return null;
-    const main = !all.length || all.some(x => x.id === spot?.id) ? spot.id : all[0].id, text = h('div', { class: 'lensin', 'aria-live': 'polite' }), more = all.filter(x => x.id !== main);
+    const main = spot ? spot.id : all[0].id, text = h('div', { class: 'lensin', 'aria-live': 'polite' }), more = all.filter(x => x.id !== main);
     const draw = id => {
       const x = all.find(x => x.id === id);
       into(text, h('p', { class: 'kick' }, id === main ? 'The main lens' : 'Another lens'), h('h3', {}, LENS[id][0]), h('p', { class: 'by' }, LENS[id][1] + '.'),
